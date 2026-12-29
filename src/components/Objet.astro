@@ -1,0 +1,7 @@
+---
+/** Une pièce et son ombre. L'ombre est la même image, en masque : elle suit la forme et se déplace sans rien redessiner. */
+interface Props { id: string; image: { largeur: number; hauteur: number }; alt?: string; pose?: boolean; nuit?: boolean; naturel?: boolean; tout_de_suite?: boolean }
+const { id, image, alt = '', pose = false, nuit = false, naturel = false, tout_de_suite = false } = Astro.props;
+const style = `--img:url(/img/${id}.webp)` + (naturel ? `;--ratio:${(image.largeur / image.hauteur).toFixed(4)}` : '');
+---
+<span class:list={['objet', pose && 'objet--pose']} data-piece={id} style={style}><i class="objet__ombre"></i><img src={`/img/${id}.webp`} alt={alt} width={image.largeur} height={image.hauteur} loading={tout_de_suite ? undefined : 'lazy'} fetchpriority={tout_de_suite ? 'high' : undefined} decoding="async" />{nuit && <i class="objet__nuit"></i>}</span>

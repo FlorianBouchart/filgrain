@@ -1,0 +1,15 @@
+---
+import Mur from '../layouts/Mur.astro';
+import Nom from '../components/Nom.astro';
+---
+<Mur page="maison" titre="La maison" description="Filgrain est une jeune marque lancée à deux : des accessoires d’un côté, du café de l’autre.">
+  <div class="maison__haut"><h1 tabindex="-1">Fil et grain</h1><p class="chapeau">On est deux. On dessine tout nous-mêmes. On choisira des ateliers, et vous saurez lesquels.</p></div>
+  <div class="foule"><canvas role="img" aria-label="Des gens passent, en ombres bleues : en costume, en robe, avec un sac, une tasse ou un parapluie."></canvas></div>
+  <div class="maison__textes">
+    <section><h2>Le nom</h2><p>Tenez un billet devant une fenêtre : un dessin apparaît. C’est un filigrane. Le mot vient de fil et de grain. On a gardé les deux.</p></section>
+    <section><h2>Les pièces</h2><p>Devant, c’est brun et travaillé. Derrière, il y a la même forme en bleu, et elle sert : un compartiment, une doublure, la paume d’un gant.</p></section>
+    <section><h2>Où on en est</h2><p>Rien n’est encore fabriqué, les images sont en 3D. Le jour où ça change, vous le lirez ici.</p></section>
+  </div>
+  <div class="maison__nom" aria-hidden="true"><Nom /></div>
+  <p class="boutons maison__boutons"><a class="bouton" href="/fil">Voir les pièces</a><a class="bouton bouton--bleu" href="/grain">Passer côté café</a></p>
+</Mur>

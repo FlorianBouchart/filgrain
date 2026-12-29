@@ -1,0 +1,11 @@
+---
+/** Une page de texte. Les autres pages d'aide restent à portée, à gauche. */
+import Mur from './Mur.astro';
+interface Props { titre: string; description: string; intro?: string; famille?: 'aide' | 'loi' }
+const { titre, description, intro, famille } = Astro.props, ici = Astro.url.pathname.replace(/\/$/, '');
+const F = { aide: [['/questions', 'Questions'], ['/livraison-et-retours', 'Livraison et retours'], ['/entretien', 'Entretien'], ['/contact', 'Nous écrire']], loi: [['/mentions-legales', 'Mentions légales'], ['/cgv', 'Conditions de vente'], ['/confidentialite', 'Confidentialité']] };
+---
+<Mur page="texte" {titre} {description}>
+  {famille && <nav class="texte__voisins" aria-label={famille === 'aide' ? 'Aide' : 'Informations légales'}><ul>{F[famille].map(([h, t]) => <li><a href={h} aria-current={ici === h ? 'page' : undefined}>{t}</a></li>)}</ul></nav>}
+  <div class="texte__corps"><h1 tabindex="-1">{titre}</h1>{intro && <p class="chapeau">{intro}</p>}<slot /></div>
+</Mur>

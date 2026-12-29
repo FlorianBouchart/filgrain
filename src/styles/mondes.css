@@ -1,0 +1,134 @@
+/* Les deux mondes. Un fil les sépare : à gauche les accessoires (craie), à droite le café (bleu). La maison, elle, est brune.
+   --p : la place du fil, de 0 à 1. --ef, --eg : combien chaque côté est ouvert, de 0 à 1. seuil.ts les écrit ; ici, leurs valeurs à l'arrêt. */
+[data-monde="maison"] {
+  --fond: var(--brun); --texte: var(--craie); --texte-2: var(--craie); --ombre-ici: var(--ombre); --titre: var(--craie); --titre-2: var(--craie); --paroi: var(--brun);
+  --plein: var(--craie); --sur-plein: var(--brun); --trait: rgb(239 233 221 / .4); --s1: var(--craie); --s2: var(--ombre);
+} [data-monde="maison"] :focus-visible { outline-color: var(--craie); }
+
+/* ============================================================ l'en-tête : deux onglets, et l'on sait toujours de quel côté on est */
+.entete { color: var(--texte); transition: none; }
+.mondes b { text-transform: none; font: 600 1.0625rem/1 Hanken, sans-serif; }
+.insecable { white-space: nowrap; }
+@media (max-width: 899px) { .mondes a { position: relative; isolation: isolate; } .entete .mondes a::before { top: -4px; bottom: 0; height: auto; z-index: -1; background: var(--brun); }   /* l'onglet où l'on est : plein, comme sur ordinateur */
+  .entete:not([data-ici]) .mondes a[aria-current], .entete[data-ici="fil"] .mondes a[data-vers="fil"], .entete[data-ici="grain"] .mondes a[data-vers="grain"] { color: var(--craie); } } .mondes a { background: var(--mur); color: var(--brun); } .mondes a[data-vers="grain"] { background: var(--ombre); color: var(--craie); }
+.mondes a::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 6px; background: currentColor; scale: 0 1; transition: scale .45s var(--c-poser); } .mondes a[data-vers="fil"]::before { transform-origin: 100% 50%; } .mondes a[data-vers="grain"]::before { transform-origin: 0 50%; }
+.entete:not([data-ici]) .mondes a[aria-current]::before, .entete[data-ici="fil"] .mondes a[data-vers="fil"]::before, .entete[data-ici="grain"] .mondes a[data-vers="grain"]::before { scale: 1 1; }
+.entete[data-ici]:not([data-ici="fil"]) .mondes a[data-vers="fil"]::before, .entete[data-ici]:not([data-ici="grain"]) .mondes a[data-vers="grain"]::before { scale: 0 1; } .mondes { box-shadow: 0 -1px 0 rgb(43 26 16 / .22); }
+@media (min-width: 900px) {
+  .entete .mondes a { height: 40px; padding: 0 20px; color: var(--texte); } .entete .mondes a::before { inset: 0; height: auto; z-index: -1; background: var(--plein); } .entete .mondes { z-index: 0; } .entete { isolation: isolate; }
+  .entete:not([data-ici]) .mondes a[aria-current], .entete[data-ici="fil"] .mondes a[data-vers="fil"], .entete[data-ici="grain"] .mondes a[data-vers="grain"] { color: var(--sur-plein); }
+  .entete .mondes a { transition: color .2s; } [data-devant] .entete .mondes a { background: var(--fond) !important; }   /* le fil de la soie passe derrière l'onglet */
+}
+/* devant le seuil, l'en-tête n'a pas de fond : chaque mot prend la couleur du côté où il se trouve */
+:is([data-devant], [data-tirage]) .entete { background: none; --texte: var(--brun); --plein: var(--brun); --sur-plein: var(--craie); --s1: var(--brun); --s2: var(--ombre); }
+[data-tirage] .mondes { translate: 0 100%; visibility: hidden; } @media (min-width: 900px) { [data-tirage] .mondes a { opacity: 0; visibility: hidden; } :is([data-devant], [data-tirage]):not([data-bout="fil"]) .panier-bouton { --plein: var(--craie); --sur-plein: var(--ombre-profonde); color: var(--craie); } }
+:is([data-devant], [data-tirage])[data-bascule] .entete { --s2: var(--craie); } :is([data-devant], [data-tirage])[data-bout="grain"] .entete { --texte: var(--craie); --plein: var(--craie); --sur-plein: var(--ombre-profonde); }
+
+/* sur un côté, « Panier » (ou « Menu ») s'écarte pour laisser passer le fil */
+@media (min-width: 900px) { .entete :is(.menu-bouton, .panier-bouton) { transition: translate .4s var(--c-poser); } [data-tirage] .entete :is(.menu-bouton, .panier-bouton) { transition: none; } :is([data-devant], [data-tirage]) .panier-bouton { translate: calc(var(--ef, 0) * -7vw) 0; } :is([data-devant], [data-tirage]) .menu-bouton { translate: calc(var(--eg, 0) * 7vw) 0; } }
+
+/* ============================================================ le seuil */
+.seuil { --p: .52; --ef: 0; --eg: 0; position: relative; height: 100svh; min-height: 520px; overflow: hidden; container-type: size; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.seuil[data-ou="fil"] { --p: 1; --ef: 1; } .seuil[data-ou="grain"] { --p: 0; --eg: 1; }
+.seuil__cote { position: absolute; inset: 0; background: var(--paroi); color: var(--texte); overflow: hidden; isolation: isolate; } .seuil__cote--grain { clip-path: inset(calc(var(--p) * 100%) 0 0 0); }
+.seuil__lien { position: absolute; inset: 0; z-index: 1; } .seuil[data-ou="fil"] .seuil__cote--fil .seuil__lien, .seuil[data-ou="grain"] .seuil__cote--grain .seuil__lien { display: none; }
+.seuil__lien:focus-visible { outline-offset: -10px; }
+.seuil__fil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; fill: none; stroke: var(--brun); stroke-width: 3; } .seuil__fil-ombre { stroke: var(--ombre-profonde); translate: 5px 4px; }
+.seuil:not(.vif)::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--p) * 100% - 1px); height: 3px; background: var(--brun); }
+/* la soie : deux fils, un carré */
+.seuil__soie { --t: min(74cqw, 47cqh); --z: calc(.5 + var(--ef) * .5); position: absolute; left: 0; top: 0; width: var(--t); transform-origin: 50% 0; transform: translate(calc((72cqw - 22cqw * var(--ef)) - 50%), calc(var(--entete) + 26px + 1cqh * var(--ef) + var(--chute, 0) * 70cqh)) scale(var(--z)); }
+.seuil__soie > i { position: absolute; bottom: calc(100% - 3px); width: calc(1.6px / var(--z)); height: calc((30px + var(--chute, 0) * -70cqh) / var(--z)); background: var(--brun); } .seuil__soie > i:first-child { left: 3.5%; } .seuil__soie > i:nth-child(2) { right: 3.5%; }
+.vif .seuil__soie { cursor: grab; } .vif .seuil__soie:active { cursor: grabbing; }
+/* la tasse : son centre est à 36 % / 42 % du dessin */
+.seuil__tasse { --t: min(135cqw, 80cqh); --z: calc(.5 + var(--eg) * .5); position: absolute; left: 0; top: 0; width: var(--t); aspect-ratio: 1; transform-origin: 36% 42%; transform: translate(calc(70cqw - 22cqw * var(--eg) - 36%), calc((var(--p) + (1 - var(--p)) * .26) * 100cqh + 12cqh * var(--eg) - 42%)) scale(var(--z)); }
+.seuil__tasse canvas, .seuil__tasse img { display: block; width: 100%; height: 100%; } .seuil__tasse img { object-fit: contain; } @media (max-width: 899px) { .seuil__tasse img { width: 72%; margin: -57% 0 0 15%; height: auto; } }
+/* les mots */
+.seuil__dit { position: absolute; z-index: 2; left: 0; bottom: calc(22px + var(--onglets) * var(--ouvert)); padding: 0 var(--marge); display: grid; justify-items: start; gap: 12px; pointer-events: none; } .seuil__cote--fil .seuil__dit { --ouvert: var(--ef); transform: translateY(calc((1 - var(--p)) * -100cqh)); } .seuil__cote--grain .seuil__dit { --ouvert: var(--eg); }
+.seuil__nom { display: block; font: 400 calc(23cqw + var(--ouvert) * 14cqw)/.84 Filgrain, Hanken, sans-serif; text-transform: uppercase; color: var(--titre); text-shadow: calc(var(--h) * .05em) calc(var(--h) * .043em) 0 var(--ombre-ici); margin-bottom: 4px; }
+.seuil__cote--grain .seuil__nom { font-size: calc(17cqw + var(--ouvert) * 9.5cqw); }
+.seuil__court, .seuil__long { display: grid; gap: 14px; justify-items: start; } .seuil__long { display: none; } .seuil__long .bouton { pointer-events: auto; } .seuil__long .chapeau { max-width: 26ch; }
+.seuil__court p { font-size: 1.125rem; line-height: 1.3; } .seuil[data-ou="fil"] .seuil__cote--fil .seuil__court, .seuil[data-ou="grain"] .seuil__cote--grain .seuil__court { display: none; } .seuil[data-ou="fil"] .seuil__cote--fil .seuil__long, .seuil[data-ou="grain"] .seuil__cote--grain .seuil__long { display: grid; }
+.seuil__bord { display: none; }
+/* l'ouverture : le nom, partagé par le fil */
+.intro { display: none; position: absolute; inset: 0; z-index: 5; place-items: center; background: var(--paroi); pointer-events: none; } .intro svg { width: min(78cqw, 1000px); overflow: visible; fill: var(--titre); }
+html[data-intro] .seuil { --p: 1.02; animation: secours-fil 0s 1.6s forwards; } html[data-intro] .seuil :is(.seuil__dit, .seuil__soie, .seuil__tasse, .seuil__fil) { visibility: hidden; animation: secours 0s 1.6s forwards; } html[data-intro] .seuil::after { content: none; } html[data-intro] .intro { animation: secours-nom 0s 1.6s forwards; }
+html[data-intro] .entete { visibility: hidden; animation: secours 0s 1.6s forwards; }
+@keyframes secours-fil { to { --p: .5; } } @keyframes secours-nom { to { visibility: hidden; } }
+
+@media (max-width: 899px) and (max-height: 700px) { .seuil__court p { display: none; } }
+@media (min-width: 900px) {
+  .seuil { --p: .5; min-height: 600px; } .seuil[data-ou="fil"] { --p: .965; } .seuil[data-ou="grain"] { --p: .035; }
+  .seuil__cote--grain { clip-path: inset(0 0 0 calc(var(--p) * 100%)); } .seuil:not(.vif)::after { top: 0; bottom: 0; height: auto; width: 3px; left: calc(var(--p) * 100% - 1px); right: auto; }
+  .seuil__soie { --t: min(40cqw, 62cqh); --z: calc(.7 + var(--ef) * .3); transform: translate(calc(var(--p) * 50cqw + 17cqw * var(--ef) - 50%), calc(17cqh + var(--chute, 0) * 100cqh)) scale(var(--z)); }
+  .seuil__soie > i { height: 90cqh; }
+  .seuil__tasse { --t: min(78cqw, 124cqh); --z: calc(.66 + var(--eg) * .34); transform: translate(calc((50 + 50 * var(--p)) * 1cqw + 19.5cqw * var(--eg) - 36%), calc(38cqh + 13cqh * var(--eg) - 42%)) scale(var(--z)); }
+  .seuil__dit { bottom: 5.4cqh; gap: 16px; } .seuil__cote--fil .seuil__dit { transform: none; } .seuil__cote--grain .seuil__dit { transform: translateX(calc(var(--p) * 100cqw)); }
+  .seuil__nom, .seuil__cote--grain .seuil__nom { font-size: calc(9cqw + var(--ouvert) * 16cqw); margin-bottom: 6px; } .seuil__cote--grain .seuil__nom { font-size: calc(9cqw + var(--ouvert) * 3cqw); }
+  .seuil__court { grid-template-columns: auto auto; align-items: center; gap: 26px; } .seuil__court p { font-size: 1.25rem; } .seuil__long { gap: 22px; }
+  .seuil .seuil__cote--grain .seuil__dit { opacity: calc(1 - var(--ef) * 2.4); } .seuil .seuil__cote--fil .seuil__dit { opacity: calc(1 - var(--eg) * 2.4); }
+  .seuil[data-ou="fil"] .seuil__cote--grain .seuil__bord, .seuil[data-ou="grain"] .seuil__cote--fil .seuil__bord { display: grid; place-items: center; position: absolute; bottom: 5.4cqh; width: 3.5cqw; writing-mode: vertical-rl; font-weight: 600; font-size: 1.0625rem; line-height: 1; padding: 16px 0; }
+  .seuil__cote--grain .seuil__bord { left: calc(var(--p) * 100cqw); } .seuil__cote--fil .seuil__bord { left: calc(var(--p) * 100cqw - 3.5cqw); }
+}
+
+@media (min-width: 900px) and (max-width: 1199px) { .seuil__court { grid-template-columns: auto; gap: 14px; } }
+
+/* ============================================================ le bord entre deux chapitres */
+.lisiere { position: absolute; left: 0; top: -80px; width: 100%; height: 160px; z-index: 2; pointer-events: none; fill: none; overflow: visible; } .lisiere:not(.vif) { visibility: hidden; }
+.lisiere__trait, .lisiere__ombre { stroke: var(--brun); stroke-width: 3; } .lisiere__ombre { stroke: var(--ombre-profonde); translate: 5px 5px; } .voisine[data-monde="fil"] .lisiere__ombre { stroke: var(--ombre); }
+.comptoir, .voisine { position: relative; isolation: isolate; color: var(--texte); } :is(.comptoir, .voisine)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paroi); border-top: 3px solid var(--brun); }
+:is(.comptoir, .voisine):has(> .lisiere.vif)::before { top: 80px; border: 0; }
+/* le café, sur l'accueil : son propre chapitre, sur son propre mur */
+.comptoir { padding: 100px var(--marge) 90px; display: grid; gap: 40px; } .comptoir > :not(.lisiere) { width: 100%; max-width: 1240px; margin-inline: auto; } .comptoir__haut { display: grid; gap: 14px; } .comptoir h2 { font-size: clamp(3.25rem, 16vw, 9rem); } .comptoir__haut .chapeau { max-width: 28ch; }
+.comptoir ul { display: grid; gap: 54px; } .comptoir li { display: grid; gap: 8px; align-content: start; } .comptoir li .objet { width: min(62%, 250px); aspect-ratio: 5 / 6; margin: 0 auto 22px; } .comptoir h3 { color: var(--titre); } .comptoir .carte__bas button:hover { color: inherit; }
+.comptoir__lien { display: block; position: relative; } .comptoir li { position: relative; } .comptoir__lien::after { content: ""; position: absolute; inset: 0; }
+/* la porte d'à côté : l'autre monde commence sous le fil */
+.voisine { padding: 130px var(--marge) 110px; } .voisine__dit { max-width: 1240px; margin: auto; display: grid; gap: 20px; justify-items: start; } .voisine h2 { font-size: clamp(2.5rem, 11vw, 7rem); max-width: 11ch; } .voisine .chapeau { max-width: 32ch; }
+@media (min-width: 900px) {
+  .comptoir { padding: 170px var(--marge) 130px; gap: 70px; } .comptoir__haut { grid-template-columns: 1fr auto; align-items: end; } .comptoir ul { grid-template-columns: repeat(3, 1fr); gap: 5vw; } .comptoir li .objet { width: min(74%, 300px); margin-bottom: 30px; }
+  .voisine { padding: 200px var(--marge) 160px; }
+}
+
+/* ============================================================ la pièce vivante */
+.objet.en-vie > img { visibility: hidden; } .objet.en-vie > .objet__ombre { visibility: hidden; }
+.fiche__vue .objet { cursor: grab; } :is(.fiche__vue, .menu__vue > div, .vues__scene) .objet.en-vie { z-index: 2; }
+/* sur une carte : la personne s'efface derrière un pan de mur, la pièce avance et sort du cadre */
+.carte .vive { container-type: size; } .carte .vive::after { content: ""; position: absolute; inset: 0; background: var(--paroi); opacity: 0; transition: opacity .22s; }
+.carte .vive .vive__piece { z-index: 1; transition: scale .7s var(--c-poser), translate .7s var(--c-poser); }
+.carte.sortie { z-index: 3; } .carte.sortie .vive { overflow: visible; } .carte.sortie .vive .vive__piece { opacity: 1; } .carte.pres .vive::after { opacity: 1; }
+.carte.pres .vive .vive__piece { scale: var(--zoom); translate: calc((50 - var(--cxn)) * 1cqw) calc((50 - var(--cyn)) * 1cqh); }
+
+/* ============================================================ sous la main : chaque côté a sa matière */
+.bouton { position: relative; isolation: isolate; overflow: hidden; } .bouton::before, .bouton::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+/* accessoires : des fils bleus traversent le bouton, un rang sur deux dans chaque sens, jusqu'à le tisser */
+.bouton::before, .bouton::after { inset: 0; background: repeating-linear-gradient(var(--fil-bouton, var(--ombre)) 0 4px, transparent 4px 8px); transition: clip-path .5s cubic-bezier(.6, 0, .2, 1); } .bouton::before { clip-path: inset(0 100% 0 0); } .bouton::after { background-position: 0 4px; clip-path: inset(0 0 0 100%); }
+.bouton--bleu { --fil-bouton: var(--brun); }
+/* café : ça monte */
+:is(html[data-monde="grain"], .comptoir, .seuil__cote--grain, .voisine[data-monde="grain"]) .bouton { transition: --h .22s var(--c-poser), color .2s .12s; }
+[data-monde="grain"] .bouton::before { clip-path: none; inset: calc(100% + 2px) -90px -12px 0; background: var(--doux); transition: translate .6s cubic-bezier(.3, .7, .3, 1);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='14'%3E%3Cpath d='M0 7C15-1 30-1 45 7S75 15 90 7V14H0Z'/%3E%3C/svg%3E") 0 0 repeat-x, linear-gradient(#000 0 0) 0 13px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='14'%3E%3Cpath d='M0 7C15-1 30-1 45 7S75 15 90 7V14H0Z'/%3E%3C/svg%3E") 0 0 repeat-x, linear-gradient(#000 0 0) 0 13px no-repeat; height: 90px; bottom: auto; }
+[data-monde="grain"] .bouton::after { content: none; } @keyframes houle { to { transform: translateX(-90px); } }
+:is([data-monde="fil"], [data-monde="maison"], .panier) .bouton::before { inset: 0; height: auto; background: repeating-linear-gradient(var(--fil-bouton, var(--ombre)) 0 4px, transparent 4px 8px); -webkit-mask: none; mask: none; transition: clip-path .5s cubic-bezier(.6, 0, .2, 1); translate: none; animation: none; clip-path: inset(0 100% 0 0); } :is([data-monde="fil"], [data-monde="maison"], .panier) .bouton::after { content: ""; }
+/* un lien : son trait est une corde, on la pince en passant */
+:is(.menu-bouton, .panier-bouton, .menu__tous, .menu__reste a, .menu__reste button, .carte__bas button, .pied li a, .pied li button, .texte__voisins a, .fiche__chemin a) { position: relative; text-decoration: none; }
+:is(.menu-bouton, .panier-bouton, .menu__tous, .menu__reste a, .menu__reste button, .carte__bas button, .pied li a, .pied li button, .texte__voisins a, .fiche__chemin a)::before { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; background: currentColor; scale: 0 1; transform-origin: 0 50%; transition: scale .35s var(--c-poser); }
+p.carte__bas button::before { left: 10px; } :is(.menu__tous, .carte__bas button, .fiche__chemin a, .texte__voisins [aria-current])::before { scale: 1 1; }
+@keyframes corde-trait { 0%, 88% { opacity: 0; } 89%, 100% { opacity: 1; } }
+@keyframes corde { 0% { transform: scaleY(0); opacity: 1; } 9% { transform: scaleY(1); } 24% { transform: scaleY(-.82); } 38% { transform: scaleY(.62); } 52% { transform: scaleY(-.44); } 65% { transform: scaleY(.3); } 77% { transform: scaleY(-.2); } 88% { transform: scaleY(.12); opacity: 1; } 89%, 100% { opacity: 0; } }
+@media (hover: hover) and (pointer: fine) {
+  .bouton:hover::before, .bouton:hover::after, .seuil__lien:hover ~ .seuil__dit .bouton::before, .seuil__lien:hover ~ .seuil__dit .bouton::after { clip-path: inset(0); } .seuil__lien:hover ~ .seuil__dit .bouton { --h: 1.4; }
+  :is([data-monde="fil"], [data-monde="maison"], .panier) .bouton:hover::before, :is([data-monde="fil"], [data-monde="maison"], .panier) .bouton:hover::after { clip-path: inset(0); } [data-monde="maison"] .bouton:hover { color: var(--craie); }
+  :is(html[data-monde="grain"], .comptoir, .seuil__cote--grain, .voisine[data-monde="grain"]) .bouton:hover, .seuil__cote--grain .seuil__lien:hover ~ .seuil__dit .bouton { color: var(--craie); }
+  [data-monde="grain"] .bouton:hover::before, .seuil__cote--grain .seuil__lien:hover ~ .seuil__dit .bouton::before { translate: 0 -66px; animation: houle .9s linear infinite; }
+  :is([data-monde="fil"], [data-monde="maison"], .panier) .bouton:hover::before { translate: none; animation: none; } html[data-monde="grain"] :is(.voisine[data-monde="fil"], .panier) .bouton:hover { color: var(--craie); }
+  :is(.menu-bouton, .panier-bouton, .menu__tous, .menu__reste a, .menu__reste button, .carte__bas button, .pied li a, .pied li button, .texte__voisins a, .fiche__chemin a):hover::before { scale: 1 1; animation: corde-trait .75s linear; }
+  :is(.menu-bouton, .panier-bouton, .menu__tous, .menu__reste a, .menu__reste button, .carte__bas button, .pied li a, .pied li button, .texte__voisins a, .fiche__chemin a):hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 18px; background: currentColor; opacity: 0; animation: corde .75s ease-in-out;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M0 9C30 21 70 21 100 9' fill='none' stroke='%23000' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M0 9C30 21 70 21 100 9' fill='none' stroke='%23000' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+  p.carte__bas button:hover::after { left: 10px; } .entete .mondes a:not([aria-current]):hover::before { scale: 1 1; } .entete .mondes a:hover { color: var(--sur-plein); }
+}
+[data-mouvement] :is(.bouton, a, button)::before, [data-mouvement] :is(.bouton, a, button)::after { animation: none !important; }
+
+/* ============================================================ les six tasses, vivantes */
+.cafe { position: relative; cursor: pointer; } .cafe canvas { display: none; } .carte-cafe.vif .cafe svg { visibility: hidden; } .carte-cafe.vif .cafe canvas { display: block; position: absolute; left: -6%; top: -4%; width: 114%; aspect-ratio: 1; }
+
+/* sans JavaScript, au téléphone, les onglets restent en bas : l'accueil leur laisse la place */
+@media (max-width: 899px) { html[data-page="accueil"]:not([data-portes]) .seuil:not(.vif) { height: calc(100svh - 60px); } }

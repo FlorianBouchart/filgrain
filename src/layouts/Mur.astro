@@ -1,0 +1,83 @@
+---
+/** Le mur : la mise en page de tout le site. Ce qui porte transition:persist reste en place quand on change d'adresse. */
+import { ClientRouter } from 'astro:transitions';
+import { getCollection } from 'astro:content';
+import Nom from '../components/Nom.astro';
+import Signe from '../components/Signe.astro';
+import Inscription from '../components/Inscription.astro';
+import Menu from '../components/Menu.astro';
+import '../styles/filgrain.css';
+import '../styles/boutique.css';
+import '../styles/mondes.css';
+
+interface Props { titre: string; description: string; page: 'accueil' | 'fil' | 'grain' | 'fiche' | 'texte' | 'maison'; monde?: 'fil' | 'grain'; structure?: Record<string, unknown>[] }
+const { titre, description, page, monde, structure = [] } = Astro.props;
+const catalogue = (await getCollection('catalogue')).sort((a, b) => a.data.ordre - b.data.ordre).map(({ id, data: d }) => ({ id, monde: d.monde, nom: d.nom, accroche: d.accroche, texte: d.texte, mesures: d.mesures, prix_ttc: d.prix_ttc, image: d.image }));
+const aide = [['/questions', 'Questions'], ['/livraison-et-retours', 'Livraison et retours'], ['/entretien', 'Entretien'], ['/contact', 'Nous écrire']], maison = [['/la-maison', 'La maison'], ['/liste-d-attente', 'Être prévenu']], loi = [['/mentions-legales', 'Mentions légales'], ['/cgv', 'Conditions de vente'], ['/confidentialite', 'Confidentialité']];
+const complet = page === 'accueil' ? titre : `${titre} · Filgrain`, adresse = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="fr" data-mouvement="arrete" data-monde={monde ?? 'mur'} data-page={page} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{complet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={adresse} />
+    <meta property="og:title" content={complet} /><meta property="og:description" content={description} /><meta property="og:url" content={adresse} /><meta property="og:type" content="website" /><meta property="og:locale" content="fr_FR" />
+    <meta property="og:image" content={new URL('/img/partage.jpg', Astro.site)} />
+    <meta name="theme-color" content={monde === 'grain' ? '#1b4fb6' : '#e6e0d7'} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/Filgrain-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      /* Avant le premier affichage. Le site est immobile par défaut ; on lui rend le mouvement, sauf si l'ordinateur ou le téléphone demande de le réduire.
+         data-premiere : la première page se pose en CSS, sans attendre le script. data-intro : l'ouverture, une fois par visite, à l'accueil. */
+      (function (r) {
+        if (r.dataset.page === 'accueil') r.setAttribute('data-portes', ''); if (/^(accueil|fil|grain)$/.test(r.dataset.page)) r.setAttribute('data-devant', '');
+        var vue = 1; try { vue = sessionStorage.getItem('filgrain:intro'); } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        r.removeAttribute('data-mouvement'); r.setAttribute('data-premiere', '');
+        if (!vue && r.dataset.page === 'accueil' && !(navigator.connection && navigator.connection.saveData)) r.setAttribute('data-intro', '');
+      })(document.documentElement);
+    </script>
+    <ClientRouter />
+    {structure.map(s => <script type="application/ld+json" is:inline set:html={JSON.stringify(s).replaceAll('<', '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <button class="menu-bouton" type="button" aria-haspopup="dialog" aria-controls="menu">Menu</button>
+      <a class="entete__signe" href="/" aria-label="Filgrain, accueil"><Signe /></a>
+      <nav class="mondes" aria-label="Les deux côtés de Filgrain">
+        <a href="/fil" data-vers="fil" aria-current={monde === 'fil' ? 'true' : undefined}><b>Accessoires</b></a>
+        <a href="/grain" data-vers="grain" aria-current={monde === 'grain' ? 'true' : undefined}><b>Café</b></a>
+      </nav>
+      <button class="panier-bouton" type="button" aria-haspopup="dialog"><span aria-hidden="true">Panier</span> <span class="panier-nombre" aria-hidden="true">0</span></button>
+    </header>
+
+    <main id="contenu" class:list={['page', page === 'accueil' ? 'depart' : page]}><slot /></main>
+
+    <footer class="pied" data-monde="maison">
+      <div class="pied__liens">
+        <nav aria-label="Accessoires"><h2>Fil, les accessoires</h2><ul>{catalogue.filter(p => p.monde === 'fil').map(p => <li><a href={`/fil/${p.id}`}>{p.nom}</a></li>)}</ul></nav>
+        <nav aria-label="Café"><h2>Grain, le café</h2><ul>{catalogue.filter(p => p.monde === 'grain').map(p => <li><a href={`/grain/${p.id}`}>{p.nom}</a></li>)}</ul></nav>
+        <nav aria-label="Aide"><h2>Aide</h2><ul>{aide.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
+        <nav aria-label="Filgrain"><h2>Filgrain</h2><ul>{maison.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul></nav>
+      </div>
+      <p class="pied__vrai">On est deux, on commence. Les images sont en 3D : rien n’est encore fabriqué.</p>
+      <a class="pied__nom" href="/" aria-label="Filgrain, retour à l’accueil"><Nom /></a>
+      <ul class="pied__loi">{loi.map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul>
+    </footer>
+
+    <Menu />
+    <canvas class="passage" aria-hidden="true" hidden transition:persist="passage"></canvas>
+    <dialog class="panier" aria-labelledby="panier-titre" data-lenis-prevent transition:persist="panier">
+      <div class="panier__haut"><h2 id="panier-titre">Le panier</h2><button type="button" data-fermer>Fermer</button></div>
+      <div class="panier__corps"></div>
+      <div class="panier__pied"><p>La vente n’est pas encore ouverte.</p><Inscription id="courriel-panier" /></div>
+    </dialog>
+    <p class="annonce invisible" role="status" aria-live="polite" transition:persist="annonce"></p>
+    <script type="application/json" id="catalogue" is:inline set:html={JSON.stringify(catalogue).replaceAll('<', '\\u003c')} />
+    <script src="../scripts/navigation.ts"></script>
+  </body>
+</html>

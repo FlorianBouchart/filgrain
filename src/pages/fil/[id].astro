@@ -1,0 +1,6 @@
+---
+import { getCollection } from 'astro:content';
+import Fiche from '../../components/Fiche.astro';
+export async function getStaticPaths() { return (await getCollection('catalogue', p => p.data.monde === 'fil')).map(piece => ({ params: { id: piece.id }, props: { piece } })); }
+---
+<Fiche piece={Astro.props.piece} />

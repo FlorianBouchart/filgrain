@@ -1,0 +1,18 @@
+---
+/** La photo portée d'une pièce, en deux états calés au pixel : la pièce seule, puis quelqu'un qui la porte (portee.ts dessine le passage de l'un à l'autre).
+    Par-dessus, invisible, la pièce détourée à sa place exacte : c'est elle qui sort de la photo quand on ouvre la fiche ou qu'on l'ajoute au panier. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import cales from '../content/cales.json';
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+interface Props { piece: CollectionEntry<'catalogue'>; sizes: string; alt?: string; tout_de_suite?: boolean; larges?: number[] }
+const { piece: { id, data: p }, sizes, alt = p.photo?.alt ?? '', tout_de_suite = false, larges = [280, 420, 640, 900, 1120] } = Astro.props;
+const seule = photos[`../assets/photos/${id}-seul.jpg`].default, portee = photos[`../assets/photos/${id}.jpg`].default;
+const [x, y, l] = (cales as Record<string, number[]>)[id], r = p.image.largeur / p.image.hauteur;
+const h = l / r, zoom = Math.max(1.08, Math.min(2.3, 0.86 * 1120 / l, 0.86 * 1400 / h));   // au survol, on s'approche jusqu'à ce que la pièce remplisse la photo
+const commun = { widths: larges, sizes, format: 'webp' as const, quality: 78, loading: tout_de_suite ? 'eager' as const : 'lazy' as const };
+---
+<span class="vive" data-photo={id} style={`--cxn:${((x + l / 2) / 11.2).toFixed(1)};--cyn:${((y + l / r / 2) / 14).toFixed(1)};--cx:${((x + l / 2) / 11.2).toFixed(1)}%;--zoom:${zoom.toFixed(3)};--cy:${((y + l / r / 2) / 14).toFixed(1)}%`}>
+  <Image src={seule} alt="" {...commun} /><Image class="vive__portee" src={portee} alt={alt} data-portee {...commun} />
+  <span class="objet vive__piece" data-piece={id} data-img={`/img/${id}.webp`} aria-hidden="true" style={`left:${(x / 11.2).toFixed(2)}%;top:${(y / 14).toFixed(2)}%;width:${(l / 11.2).toFixed(2)}%;--ratio:${r.toFixed(4)}`}><i class="objet__ombre"></i><img alt="" width={p.image.largeur} height={p.image.hauteur} /></span>
+</span>

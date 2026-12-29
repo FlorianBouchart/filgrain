@@ -1,0 +1,13 @@
+---
+/** Une pièce dans une grille : sa photo, son nom, ce que c'est, le prix, le panier. Toute la carte ouvre la fiche. */
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import { prix } from '../scripts/pieces';
+interface Props { piece: CollectionEntry<'catalogue'>; sizes?: string }
+const { piece, sizes = '(min-width: 1304px) 292px, (min-width: 900px) 23vw, 46vw' } = Astro.props, { id, data: p } = piece;
+---
+<li class="carte">
+  <a class="carte__lien" href={`/fil/${id}`}><Photo {piece} {sizes} /><h3>{p.nom}</h3></a>
+  <p class="carte__quoi">{p.quoi}</p>
+  <p class="carte__bas"><span>{prix(p)}</span><button type="button" data-ajouter={id} aria-label={`Ajouter ${p.nom} au panier`}>Ajouter</button></p>
+</li>

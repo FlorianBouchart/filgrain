@@ -1,0 +1,603 @@
+[
+  {
+    "id": "double",
+    "monde": "fil",
+    "ordre": 1,
+    "nom": "Le Double",
+    "accroche": "Les autres sacs sont sous la table.",
+    "texte": "Vous arrivez, vous le posez devant vous. Devant, une poche de veste pour le badge et le téléphone. Derrière, l’ordinateur a son compartiment à lui, bleu, décalé, comme l’ombre du sac.",
+    "mesures": "41 × 28 × 12 cm. Dessiné pour un ordinateur 13 pouces. Bandoulière brune dehors, bleue dedans.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.9,
+    "fils": [
+      [
+        0.444,
+        0.004
+      ]
+    ],
+    "image": {
+      "largeur": 900,
+      "hauteur": 806
+    },
+    "photo": {
+      "alt": "Un homme en ombre bleue marche, un cartable brun à la main ; le cartable a sa propre ombre bleue, en cuir."
+    },
+    "quoi": "Cartable en cuir, ordinateur 13 pouces",
+    "faits": [
+      "41 × 28 × 12 cm. Un ordinateur 13 pouces rentre.",
+      "Une poche de veste devant, un compartiment à part derrière.",
+      "Une poignée pour la main, une bandoulière pour l’épaule."
+    ],
+    "ordi": {
+      "plein": [
+        "13"
+      ],
+      "conseil": "plisse"
+    },
+    "avec": [
+      "carre",
+      "plisse",
+      "gants",
+      "parapluie"
+    ],
+    "gestes": {
+      "titre": "Devant, vos affaires",
+      "mode": "suite",
+      "vues": [
+        {
+          "image": "double-pres",
+          "alt": "Le Double de près : la poche inclinée, la poignée ronde, la bandoulière brune et bleue.",
+          "titre": "La poche de veste",
+          "texte": "Le badge, le téléphone, ce que vous cherchez toujours."
+        },
+        {
+          "image": "double-derriere",
+          "alt": "Le Double de trois quarts : le compartiment bleu est derrière la face brune.",
+          "titre": "Derrière, l’ordinateur",
+          "texte": "Vous le sortez sans vider le reste."
+        },
+        {
+          "image": "carre-anse",
+          "alt": "Un carré de soie noué à la poignée du Double.",
+          "titre": "Le vendredi",
+          "texte": "Le Carré noué à l’anse, et ce n’est plus le sac du mardi."
+        }
+      ]
+    }
+  },
+  {
+    "id": "plisse",
+    "monde": "fil",
+    "ordre": 2,
+    "nom": "Le Plissé",
+    "accroche": "De profil, il est sérieux. De face, un peu moins.",
+    "texte": "Un cabas de veau brun pour les jours où l’on emporte tout. De côté, vous ne voyez que le cuir. Tournez-le : la soie est dans les plis.",
+    "mesures": "41 × 31 × 16 cm. L’ordinateur 15 pouces rentre.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.8,
+    "fils": [
+      [
+        0.47,
+        0.006
+      ]
+    ],
+    "image": {
+      "largeur": 737,
+      "hauteur": 1125
+    },
+    "photo": {
+      "alt": "Une femme en ombre bleue, cheveux en puff, porte à l’épaule un cabas brun à plis de soie."
+    },
+    "quoi": "Cabas en cuir et soie, ordinateur 15 pouces",
+    "faits": [
+      "41 × 31 × 16 cm. Un ordinateur 15 pouces rentre.",
+      "Il tient debout tout seul.",
+      "La soie du Carré est au fond des plis."
+    ],
+    "ordi": {
+      "plein": [
+        "13",
+        "14",
+        "15"
+      ],
+      "conseil": null
+    },
+    "avec": [
+      "double",
+      "foulard",
+      "echarpe",
+      "lunettes"
+    ],
+    "gestes": {
+      "titre": "Tournez-⁠le",
+      "mode": "bascule",
+      "vues": [
+        {
+          "image": "plisse-profil",
+          "alt": "Le Plissé de profil : rien que du cuir brun.",
+          "titre": "De profil",
+          "texte": "Du cuir, et rien d’autre."
+        },
+        {
+          "image": "plisse-face",
+          "alt": "Le Plissé de face : le dessin de soie apparaît entre les plis.",
+          "titre": "De face",
+          "texte": "La soie est dans les plis."
+        }
+      ]
+    }
+  },
+  {
+    "id": "carre",
+    "monde": "fil",
+    "ordre": 3,
+    "nom": "Le Carré",
+    "accroche": "Oui, même avec un sweat.",
+    "texte": "Roulé au cou, noué à l’anse du sac, glissé dans une poche. Le haut est brun, le bas est bleu : selon le pli, vous portez l’un ou l’autre.",
+    "mesures": "70 × 70 cm, twill de soie.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.15,
+    "fils": [
+      [
+        0.052,
+        0.006
+      ],
+      [
+        0.945,
+        0.004
+      ]
+    ],
+    "image": {
+      "largeur": 900,
+      "hauteur": 943
+    },
+    "photo": {
+      "alt": "Une femme au crâne rasé, en ombre bleue, tient devant elle un carré de soie craie, brun et bleu."
+    },
+    "quoi": "Carré de soie, 70 × 70 cm",
+    "faits": [
+      "70 × 70 cm, twill de soie.",
+      "Le haut est brun, le bas est bleu.",
+      "Le bord est roulé, en bleu."
+    ],
+    "ordi": null,
+    "avec": [
+      "double",
+      "foulard",
+      "lunettes",
+      "gants"
+    ],
+    "gestes": {
+      "titre": "Et j’en fais quoi ?",
+      "mode": "suite",
+      "vues": [
+        {
+          "image": "carre-cou",
+          "alt": "Le Carré noué autour du cou d’une personne en ombre bleue.",
+          "titre": "Au cou, avec un sweat",
+          "texte": "En pointe, puis roulé. Un nœud devant."
+        },
+        {
+          "image": "carre-anse",
+          "alt": "Le Carré noué à la poignée d’un sac brun.",
+          "titre": "À l’anse du sac",
+          "texte": "Un tour, un nœud, les pointes devant."
+        },
+        {
+          "image": "carre-poche",
+          "alt": "Le Carré plié dans la poche avant d’un sac brun.",
+          "titre": "Dans sa poche",
+          "texte": "Plié en quatre, les coins vers le haut."
+        }
+      ]
+    }
+  },
+  {
+    "id": "foulard",
+    "monde": "fil",
+    "ordre": 4,
+    "nom": "Le Foulard",
+    "accroche": "Brun pour la réunion. Bleu pour après.",
+    "texte": "Vous le retournez, et c’est un autre foulard : des lignes brunes d’un côté, des points bleus de l’autre. Assez long pour deux tours, assez fin pour tenir sous une veste.",
+    "mesures": "180 × 36 cm, twill de soie.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.1,
+    "fils": [
+      [
+        0.17,
+        0.375
+      ],
+      [
+        0.838,
+        0.006
+      ]
+    ],
+    "image": {
+      "largeur": 900,
+      "hauteur": 908
+    },
+    "photo": {
+      "alt": "Un homme barbu aux cheveux bouclés, en ombre bleue ; un foulard de soie à lignes brunes et points bleus vole derrière lui."
+    },
+    "quoi": "Long foulard de soie, 180 × 36 cm",
+    "faits": [
+      "180 × 36 cm, twill de soie.",
+      "Des lignes brunes d’un côté, des points bleus de l’autre.",
+      "Assez long pour deux tours."
+    ],
+    "ordi": null,
+    "avec": [
+      "carre",
+      "plisse",
+      "lunettes",
+      "echarpe"
+    ],
+    "gestes": {
+      "titre": "Retournez-⁠le",
+      "mode": "bascule",
+      "vues": [
+        {
+          "image": "foulard-brun",
+          "alt": "La face à lignes brunes du Foulard.",
+          "titre": "Pour la réunion",
+          "texte": "Des lignes brunes, une bordure rayée."
+        },
+        {
+          "image": "foulard-bleu",
+          "alt": "La face à points bleus du Foulard.",
+          "titre": "Pour après",
+          "texte": "Des points bleus. C’est le même foulard."
+        }
+      ]
+    }
+  },
+  {
+    "id": "echarpe",
+    "monde": "fil",
+    "ordre": 5,
+    "nom": "L’Écharpe",
+    "accroche": "Pas de boule sous le menton.",
+    "texte": "Fine au cou, large là où il fait froid. Elle reste plate, et votre manteau ferme encore. Dehors, la rayure d’un costume. Dedans, du bleu.",
+    "mesures": "190 cm de long, 12 cm au cou, 33 cm aux pans.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.35,
+    "fils": [
+      [
+        0.5,
+        0.01
+      ]
+    ],
+    "image": {
+      "largeur": 569,
+      "hauteur": 1125
+    },
+    "photo": {
+      "alt": "Une femme à queue-de-cheval, en ombre bleue, porte une écharpe brune à rayures craie et col bleu."
+    },
+    "quoi": "Écharpe de laine doublée, 190 cm",
+    "faits": [
+      "190 cm de long, 12 cm au cou, 33 cm aux pans.",
+      "Plate au cou : votre manteau ferme encore.",
+      "Flanelle de laine dehors, bleu dedans."
+    ],
+    "ordi": null,
+    "avec": [
+      "gants",
+      "parapluie",
+      "double",
+      "foulard"
+    ],
+    "gestes": {
+      "titre": "Fine en haut, large en bas",
+      "mode": "suite",
+      "vues": [
+        {
+          "image": "echarpe-col",
+          "alt": "Le haut de l’écharpe : un col bleu, fin et plat.",
+          "titre": "Au cou, 12 cm",
+          "texte": "Le col est bleu et il reste plat."
+        },
+        {
+          "image": "echarpe-pans",
+          "alt": "Les deux pans de l’écharpe : la rayure craie finit en points.",
+          "titre": "Aux pans, 33 cm",
+          "texte": "La rayure d’un costume, qui finit en points."
+        }
+      ]
+    }
+  },
+  {
+    "id": "gants",
+    "monde": "fil",
+    "ordre": 6,
+    "nom": "Les Gants",
+    "accroche": "Difficiles à oublier sur une table.",
+    "texte": "Le dos est brun, la paume est bleue. Posés paume en l’air à côté de la tasse, on ne voit qu’eux. L’un sur l’autre, le second devient l’ombre du premier.",
+    "mesures": "Agneau. Les tailles viendront avec l’atelier.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.3,
+    "fils": [
+      [
+        0.5,
+        0.01
+      ]
+    ],
+    "image": {
+      "largeur": 569,
+      "hauteur": 1125
+    },
+    "photo": {
+      "alt": "Une femme à la frange droite, en ombre bleue, tient une paire de gants : un brun devant, un bleu derrière."
+    },
+    "quoi": "Gants d’agneau, paume bleue",
+    "faits": [
+      "Agneau. Les tailles viendront avec l’atelier.",
+      "Le dos est brun, la paume est bleue.",
+      "Une fente au poignet, fermée par un grain de métal."
+    ],
+    "ordi": null,
+    "avec": [
+      "echarpe",
+      "double",
+      "parapluie",
+      "lunettes"
+    ],
+    "gestes": {
+      "titre": "L’un sur l’autre",
+      "mode": "suite",
+      "vues": [
+        {
+          "image": "gants-pres",
+          "alt": "La paire de gants : le brun devant, le bleu juste derrière.",
+          "titre": "Le second gant",
+          "texte": "Posé dessous, il devient l’ombre du premier."
+        },
+        {
+          "image": "gants-fente",
+          "alt": "Le poignet du gant : une fente bleue et un bouton de métal.",
+          "titre": "Le poignet",
+          "texte": "Une fente bleue, un grain de métal pour la fermer."
+        }
+      ]
+    }
+  },
+  {
+    "id": "lunettes",
+    "monde": "fil",
+    "ordre": 7,
+    "nom": "Les Lunettes",
+    "accroche": "On les voit avant de vous entendre.",
+    "texte": "De loin, une monture écaille. De près, il y en a une deuxième juste derrière, bleue, décalée de deux millimètres. Le genre de détail qu’on regarde pendant que vous parlez.",
+    "mesures": "Environ 15 cm de large.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.2,
+    "fils": [
+      [
+        0.1,
+        0.05
+      ],
+      [
+        0.9,
+        0.05
+      ]
+    ],
+    "image": {
+      "largeur": 895,
+      "hauteur": 349
+    },
+    "photo": {
+      "alt": "Un visage en ombre bleue, grand afro, avec des lunettes de soleil en acétate écaille."
+    },
+    "quoi": "Lunettes de soleil en acétate",
+    "faits": [
+      "Environ 15 cm de large.",
+      "Deux montures collées : l’écaille devant, la bleue derrière.",
+      "Des verres bleu nuit."
+    ],
+    "ordi": null,
+    "avec": [
+      "foulard",
+      "carre",
+      "double",
+      "gants"
+    ],
+    "gestes": {
+      "titre": "Approchez",
+      "mode": "suite",
+      "vues": [
+        {
+          "image": "lunettes-pres",
+          "alt": "Les Lunettes et leur ombre bleue sur le mur.",
+          "titre": "De loin",
+          "texte": "Une monture écaille."
+        },
+        {
+          "image": "lunettes-coin",
+          "alt": "Le coin des Lunettes : un filet bleu suit la monture écaille.",
+          "titre": "De près",
+          "texte": "Il y en a une deuxième, bleue, décalée de deux millimètres."
+        }
+      ]
+    }
+  },
+  {
+    "id": "parapluie",
+    "monde": "fil",
+    "ordre": 8,
+    "nom": "Le Parapluie",
+    "accroche": "De la rue, il est juste brun.",
+    "texte": "Le dessin est à l’intérieur, pour la personne qui est dessous : un cœur bleu, des lignes qui en partent et finissent en gouttes.",
+    "mesures": "Environ 1 m ouvert.",
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 0.6,
+    "fils": [
+      [
+        0.19,
+        0.02
+      ],
+      [
+        0.618,
+        0.004
+      ]
+    ],
+    "image": {
+      "largeur": 900,
+      "hauteur": 799
+    },
+    "photo": {
+      "alt": "Un homme en ombre bleue sous un vrai parapluie craie, à lignes brunes et gouttes bleues."
+    },
+    "quoi": "Parapluie, environ 1 m ouvert",
+    "faits": [
+      "Environ 1 m ouvert.",
+      "Toile brune dehors, craie dedans.",
+      "Le manche est gainé de cuir."
+    ],
+    "ordi": null,
+    "avec": [
+      "echarpe",
+      "gants",
+      "double",
+      "plisse"
+    ],
+    "gestes": {
+      "titre": "Passez dessous",
+      "mode": "bascule",
+      "vues": [
+        {
+          "image": "parapluie-rue",
+          "alt": "Le Parapluie vu de la rue : une toile brune, sans dessin.",
+          "titre": "De la rue",
+          "texte": "Il est juste brun."
+        },
+        {
+          "image": "parapluie-dessous",
+          "alt": "Le Parapluie vu de dessous : un cœur bleu et des lignes qui finissent en gouttes.",
+          "titre": "De dessous",
+          "texte": "Le dessin est pour vous."
+        }
+      ]
+    }
+  },
+  {
+    "id": "boite",
+    "monde": "grain",
+    "ordre": 9,
+    "nom": "Le Grain",
+    "accroche": "Pour la première tasse, celle d’avant les messages.",
+    "texte": "Une boîte brune, un couvercle bleu, du café en grains. Lequel ? On goûtera avant de choisir.",
+    "mesures": null,
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 1,
+    "fils": [],
+    "image": {
+      "largeur": 684,
+      "hauteur": 1125
+    },
+    "photo": {
+      "alt": "Une boîte à café brune, couvercle bleu, posée dans une barre de lumière."
+    },
+    "quoi": "Café en grains",
+    "faits": [
+      "Du café en grains, dans une boîte brune.",
+      "Le couvercle est bleu.",
+      "Le café n’est pas encore choisi : on goûte."
+    ],
+    "ordi": null,
+    "avec": [
+      "tasse",
+      "gobelet"
+    ],
+    "gestes": null
+  },
+  {
+    "id": "tasse",
+    "monde": "grain",
+    "ordre": 10,
+    "nom": "La Tasse",
+    "accroche": "Pour le café que vous oubliez de boire.",
+    "texte": "Vous travaillez, il refroidit, ça arrive à tout le monde. Au moins il est bien posé : la soucoupe a la forme de l’ombre de la tasse, anse comprise. Le sucre se met au bout.",
+    "mesures": null,
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 1,
+    "fils": [],
+    "image": {
+      "largeur": 900,
+      "hauteur": 827
+    },
+    "photo": {
+      "alt": "Une tasse brune pleine de café, posée sur une soucoupe bleue qui a la forme de son ombre."
+    },
+    "quoi": "Tasse et sa soucoupe",
+    "faits": [
+      "Tasse brune et brillante, craie à l’intérieur.",
+      "Soucoupe bleue et mate, à la forme de l’ombre.",
+      "Le sucre se pose au bout."
+    ],
+    "ordi": null,
+    "avec": [
+      "boite",
+      "gobelet"
+    ],
+    "gestes": {
+      "titre": "Vue de dessus",
+      "mode": "suite",
+      "vues": [
+        {
+          "image": "tasse-dessus",
+          "alt": "La Tasse vue de dessus : la soucoupe bleue a la forme de son ombre, deux sucres au bout.",
+          "titre": "La soucoupe",
+          "texte": "La forme de l’ombre, anse comprise."
+        },
+        {
+          "image": "cafe-ordi",
+          "alt": "Une table ronde avec un ordinateur et La Tasse.",
+          "titre": "À côté de l’ordinateur",
+          "texte": "Elle attend. Vous aussi, un peu."
+        }
+      ]
+    }
+  },
+  {
+    "id": "gobelet",
+    "monde": "grain",
+    "ordre": 11,
+    "nom": "Le Gobelet",
+    "accroche": "Pour les matins où l’on ne s’assoit pas.",
+    "texte": "Couleur craie, couvercle brun, les deux barres au milieu. Il tient dans une main, le sac reste dans l’autre.",
+    "mesures": null,
+    "prix_ttc": null,
+    "disponible": false,
+    "poids": 1,
+    "fils": [],
+    "image": {
+      "largeur": 748,
+      "hauteur": 1125
+    },
+    "photo": {
+      "alt": "Un gobelet craie à couvercle brun, les deux barres du signe au milieu, posé dans la lumière."
+    },
+    "quoi": "Gobelet à emporter",
+    "faits": [
+      "Couleur craie, couvercle brun.",
+      "Il tient dans une main.",
+      "Les deux barres au milieu."
+    ],
+    "ordi": null,
+    "avec": [
+      "boite",
+      "tasse"
+    ],
+    "gestes": null
+  }
+]

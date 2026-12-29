@@ -1,0 +1,12 @@
+---
+/** L'inscription : un champ, un bouton. Dans ce prototype, rien n'est envoyé, et on le dit. */
+interface Props { id?: string }
+const { id = 'courriel' } = Astro.props;
+---
+<form class="inscription" novalidate data-inscription>
+  <label for={id}>Votre adresse e-mail</label>
+  <div class="inscription__ligne"><input id={id} type="email" name="email" autocomplete="email" inputmode="email" required aria-describedby={`${id}-mot ${id}-note`} /><button class="bouton" type="submit">Me prévenir</button></div>
+  <p class="inscription__mot" id={`${id}-mot`} role="status"></p>
+  <p class="doux" id={`${id}-note`}>Une seule lettre, le jour de la sortie. Rien entre-temps.</p>
+</form>
+<noscript><p>L’inscription ouvrira avec la boutique.</p></noscript>

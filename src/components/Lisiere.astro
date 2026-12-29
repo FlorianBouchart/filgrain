@@ -1,0 +1,6 @@
+---
+/** Le bord entre les deux mondes, quand l'un est au-dessus de l'autre : un fil tendu, que le défilement et la souris font vibrer. À l'arrêt, un trait droit (mondes.css). */
+interface Props { monde: 'fil' | 'grain' }
+const { monde } = Astro.props, id = `paroi-${monde}`;
+---
+<svg class="lisiere" aria-hidden="true"><defs><pattern id={id} width="560" height="560" y="160" patternUnits="userSpaceOnUse"><rect width="560" height="560" fill={monde === 'grain' ? '#1b4fb6' : '#e6e0d7'} /><image href={monde === 'grain' ? '/img/mur-ombre.webp' : '/img/mur.webp'} width="560" height="560" /></pattern></defs><path class="lisiere__mur" fill={`url(#${id})`} /><path class="lisiere__ombre" /><path class="lisiere__trait" /></svg>

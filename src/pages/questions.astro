@@ -1,0 +1,15 @@
+---
+import Texte from '../layouts/Texte.astro';
+const q: [string, string][] = [
+  ['Quand est-ce que je peux acheter ?', 'Pas encore : rien n’est fabriqué. Vous pouvez remplir un panier pour essayer, et <a href="/liste-d-attente">laisser votre adresse</a> pour le jour de la sortie.'],
+  ['Combien ?', 'On ne sait pas encore, et on préfère le dire plutôt que d’inventer un chiffre.'],
+  ['Homme ou femme ?', 'Pour la personne qui a un ordinateur à porter. Sur chaque pièce, réglez <b>Votre taille</b> : l’ombre prend la vôtre.'],
+  ['Mon ordinateur rentre ?', '<a href="/fil/double">Le Double</a> est dessiné pour un 13 pouces. Pour un 14 ou un 15 pouces, prenez <a href="/fil/plisse">Le Plissé</a>.'],
+  ['Les photos sont vraies ?', 'Non, ce sont des images en 3D. Le jour où ça change, vous le lirez ici.'],
+  ['Qui fabrique ?', 'On choisira des ateliers, et vous saurez lesquels.'],
+  ['Le café est ouvert ?', 'Non. On le dessine en ce moment. <a href="/grain">Voir où on en est</a>'],
+];
+---
+<Texte titre="Questions" description="Vente, prix, tailles, ordinateur, café : les réponses." famille="aide">
+  {q.map(([a, b]) => <details><summary>{a}</summary><p set:html={b} /></details>)}
+</Texte>

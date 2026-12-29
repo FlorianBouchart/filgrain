@@ -1,0 +1,94 @@
+---
+/** La fiche d'une pièce, la même des deux côtés. Dans l'ordre : la voir, l'acheter, vérifier qu'elle convient, la voir servir. Un champ vide ne s'affiche pas. */
+import { readFileSync } from 'node:fs';
+import { Image } from 'astro:assets';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Mur from '../layouts/Mur.astro';
+import Objet from './Objet.astro';
+import Photo from './Photo.astro';
+import { prix } from '../scripts/pieces';
+const gestes = import.meta.glob<{ default: ImageMetadata }>('../assets/gestes/*.jpg', { eager: true }), image = (n: string) => gestes[`../assets/gestes/${n}.jpg`].default;
+const poses = JSON.parse(readFileSync('public/ombres/poses.json', 'utf8')) as Record<string, { taille: number }>;
+interface Props { piece: CollectionEntry<'catalogue'> }
+const { piece } = Astro.props, { id, data: p } = piece, fil = p.monde === 'fil', cote = fil ? 'Fil' : 'Grain', ici = (c: string) => new URL(c, Astro.site).href;
+const tout = await getCollection('catalogue'), avec = p.avec.map(a => tout.find(x => x.id === a)!), vues = p.gestes?.vues ?? [], conseil = p.ordi?.conseil ? tout.find(x => x.id === p.ordi!.conseil) : undefined;
+const taille = fil ? Math.round(poses[id].taille) : 0, metres = (n: number) => `${Math.floor(n / 100)} m ${String(n % 100).padStart(2, '0')}`;
+const structure: Record<string, unknown>[] = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: cote, item: ici(`/${p.monde}`) }, { '@type': 'ListItem', position: 2, name: p.nom, item: ici(`/${p.monde}/${id}`) }] },
+  { '@context': 'https://schema.org', '@type': 'Product', name: p.nom, description: `${p.quoi}. ${p.texte}`, image: p.photo ? [ici(`/img/photo/${id}-apres.webp`), ici(`/img/${id}.webp`)] : ici(`/img/${id}.webp`), brand: { '@type': 'Brand', name: 'Filgrain' },
+    // pas de prix, pas d'offre : on ne donne à Google que ce qui est vrai
+    ...(p.prix_ttc !== null && { offers: { '@type': 'Offer', price: p.prix_ttc.toFixed(2), priceCurrency: 'EUR', availability: `https://schema.org/${p.disponible ? 'InStock' : 'OutOfStock'}`, url: ici(`/${p.monde}/${id}`) } }) }
+];
+---
+<Mur page="fiche" monde={p.monde} titre={p.nom} description={`${p.quoi}. ${p.accroche} ${p.texte}`} {structure}>
+  <nav class="fiche__chemin" aria-label="Vous êtes ici"><a href={`/${p.monde}`}>{cote}</a> <span aria-hidden="true">/</span> <span aria-current="page">{p.nom}</span></nav>
+  <div class="fiche__grille">
+    <div class="vues" role="group" aria-label={`Photos : ${p.nom}`}>
+      <div class="vues__scene">
+        <div class="vues__vue fiche__vue" data-la><Objet id={id} image={p.image} alt={p.nom} pose={!fil} naturel tout_de_suite /></div>
+        {fil && <div class="vues__vue vues__vue--portee" inert><Photo {piece} sizes="(min-width: 900px) 620px, 80vw" /></div>}
+        {vues.map(v => <div class="vues__vue vues__vue--pres" inert><Image src={image(v.image)} alt={v.alt} widths={[480, 760, 1080]} sizes="(min-width: 900px) 620px, 100vw" format="webp" quality={80} loading="lazy" /></div>)}
+      </div>
+      {(fil || vues.length > 0) && <div class="vues__choix">
+        <button type="button" aria-pressed="true" aria-label="La pièce seule"><img src={`/img/${id}.webp`} alt="" width="56" height="56" /></button>
+        {fil && <button type="button" aria-pressed="false" aria-label="Portée"><img src={`/img/photo/${id}-apres.webp`} alt="" width="56" height="56" loading="lazy" /></button>}
+        {vues.map(v => <button type="button" aria-pressed="false" aria-label={v.titre}><Image src={image(v.image)} alt="" width={112} height={112} fit="cover" format="webp" loading="lazy" /></button>)}
+      </div>}
+    </div>
+    <div class="fiche__dit">
+      <h1 tabindex="-1">{p.nom}</h1>
+      <p class="fiche__quoi fiche__bloc" style="--i:0">{p.quoi}</p>
+      <div class="fiche__achat fiche__bloc" style="--i:1"><p class="fiche__prix">{prix(p)}</p><button class="bouton" type="button" data-ajouter={id}>Ajouter au panier</button></div>
+      <p class="chapeau fiche__bloc" style="--i:2">{p.accroche}</p>
+      <p class="fiche__texte fiche__bloc" style="--i:2">{p.texte}</p>
+      <ul class="fiche__faits fiche__bloc" style="--i:3">{p.faits.map(f => <li>{f}</li>)}</ul>
+      {p.ordi && (
+        <fieldset class="ordi fiche__bloc" style="--i:4">
+          <legend>Votre ordinateur</legend>
+          <div class="ordi__choix">{(['13', '14', '15'] as const).map((o, i) => <label><input type="radio" name="ordi" value={o} checked={i === 0} /><span>{o} pouces</span></label>)}</div>
+          {(['13', '14', '15'] as const).map(o => <p data-reponse={o}>{p.ordi!.plein.includes(o) ? `Il rentre dans ${p.nom}.` : <>Il ne rentre pas. {conseil && <a href={`/fil/${conseil.id}`}>Prenez {conseil.data.nom}</a>}</>}</p>)}
+        </fieldset>
+      )}
+      <div class="fiche__plus fiche__bloc" style="--i:5">
+        {p.mesures && <details><summary>Mesures</summary><p>{p.mesures}</p></details>}
+        <details><summary>Livraison et retours</summary><p>La boutique n’est pas ouverte. On écrira ici les délais, les prix et vos 14 jours pour changer d’avis.</p></details>
+        <details><summary>Entretien</summary><p>On l’écrira quand les matières seront choisies.</p></details>
+      </div>
+    </div>
+  </div>
+
+  {p.gestes && (
+    <section class:list={['gestes', `gestes--${p.gestes.mode}`]} aria-labelledby="gestes-titre">
+      <h2 id="gestes-titre">{p.gestes.titre}</h2>
+      <div class="gestes__suite" style={`--n:${vues.length}`}>
+        {vues.map((v, i) => <figure class="geste" data-la={i === 0 ? '' : undefined}><div class="geste__image"><Image src={image(v.image)} alt={v.alt} widths={[480, 760, 1080]} sizes={p.gestes!.mode === 'bascule' ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 40vw, 100vw'} format="webp" quality={80} loading="lazy" /></div><figcaption><h3>{p.gestes!.mode === 'bascule' ? <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{v.titre}</button> : v.titre}</h3><p>{v.texte}</p></figcaption></figure>)}
+      </div>
+    </section>
+  )}
+
+  {fil ? (
+    <section class="survous" aria-labelledby="survous-titre">
+      <div class="survous__dit">
+        <h2 id="survous-titre">Sur vous, à peu près</h2>
+        <div class="taille"><label for="taille">Votre taille</label><output for="taille">{metres(taille)}</output><input id="taille" type="range" min="150" max="200" step="1" value={taille} aria-valuetext={metres(taille)} /></div>
+        <p>L’ombre prend votre taille. {p.nom} {/^Les /.test(p.nom) ? 'gardent la leur' : 'garde la sienne'}.</p>
+      </div>
+      <div class="survous__photo"><Photo {piece} sizes="(min-width: 900px) 620px, 100vw" /></div>
+    </section>
+  ) : p.photo && (
+    <section class="photo photo--lumiere" aria-labelledby="dix-titre">
+      <h2 id="dix-titre">Vers dix heures</h2>
+      <div class="photo__cadre">
+        <img class="photo__avant" src={`/img/photo/${id}-avant.webp`} alt="" width="900" height="1125" loading="lazy" decoding="async" />
+        <img class="photo__arrive" src={`/img/photo/${id}-apres.webp`} alt={p.photo.alt} width="900" height="1125" loading="lazy" decoding="async" />
+      </div>
+    </section>
+  )}
+
+  <nav class="autres" aria-labelledby="autres-titre">
+    <h2 id="autres-titre">Ce qui va avec</h2>
+    <ul>{avec.map(({ id: autre, data: a }) => <li><a href={`/${a.monde}/${autre}`}><Objet id={autre} image={a.image} pose={!fil} /><b>{a.nom}</b><span>{a.quoi}</span></a></li>)}</ul>
+  </nav>
+
+  <div class="achat" inert><img src={`/img/${id}.webp`} alt="" width="44" height="44" loading="lazy" /><p><b>{p.nom}</b><span>{prix(p)}</span></p><button class="bouton" type="button" data-ajouter={id}>Ajouter au panier</button></div>
+</Mur>
