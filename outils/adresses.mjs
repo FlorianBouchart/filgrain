@@ -1,5 +1,5 @@
-/** En ligne, le site est dans un dossier. À la fin de la construction : on ajoute le dossier là où Vite l'a oublié dans le CSS (vu le 29/12/2026 pour une police,
-    chez GitHub seulement), puis on vérifie que chaque lien, image et police existe. S'il en manque, la construction échoue et rien n'est publié. */
+/** En ligne, le site est dans un dossier. À la fin de la construction : on ajoute le dossier là où Vite l'aurait oublié dans le CSS, puis on vérifie que chaque lien, image et police existe. S'il en manque, la construction échoue et rien n'est publié.
+    Attention aux majuscules des noms de fichiers : le Mac les ignore, le serveur non. */
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
 const la = p => stat(p).then(s => s.isFile(), () => false);
 export const adresses = (base = '') => ({ name: 'adresses', hooks: { 'astro:build:done': async ({ dir, logger }) => {
