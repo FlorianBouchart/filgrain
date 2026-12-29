@@ -24,6 +24,7 @@ const complet = page === 'accueil' ? titre : `${titre} · Filgrain`, adresse = n
     <title>{complet}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={adresse} />
+    <meta name="robots" content="noindex, nofollow" />{/* prototype : à retirer le jour de l'ouverture */}
     <meta property="og:title" content={complet} /><meta property="og:description" content={description} /><meta property="og:url" content={adresse} /><meta property="og:type" content="website" /><meta property="og:locale" content="fr_FR" />
     <meta property="og:image" content={new URL('/img/partage.jpg', Astro.site)} />
     <meta name="theme-color" content={monde === 'grain' ? '#1b4fb6' : '#e6e0d7'} />

@@ -1,8 +1,9 @@
 ---
+import { chemin } from '../scripts/adresse';
 /** Le menu : toutes les pièces, en grand, à un clic de n'importe où. Sur ordinateur, la pièce qu'on vise se pose à droite. */
 import { getCollection } from 'astro:content';
 import Objet from './Objet.astro';
-const tout = (await getCollection('catalogue')).sort((a, b) => a.data.ordre - b.data.ordre), ici = Astro.url.pathname.replace(/\/$/, '');
+const tout = (await getCollection('catalogue')).sort((a, b) => a.data.ordre - b.data.ordre), ici = chemin(Astro.url);
 const cotes = (['fil', 'grain'] as const).map(m => ({ m, nom: m === 'fil' ? 'Accessoires' : 'Café', tous: m === 'fil' ? 'Tous les accessoires' : 'Tout le café', l: tout.filter(p => p.data.monde === m) }));
 const reste = [['/la-maison', 'La maison'], ['/questions', 'Questions'], ['/livraison-et-retours', 'Livraison et retours'], ['/liste-d-attente', 'Être prévenu']];
 ---

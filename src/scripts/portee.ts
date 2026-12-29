@@ -4,6 +4,7 @@
  * La pièce est découpée du canvas, elle passe donc toujours devant. Quand l'ombre est exactement à sa place, la vraie photo prend le relais.
  */
 import { gsap, calme } from './mouvement';
+import { fichier } from './adresse';
 
 interface Pose { personne: Path2D; piece: Path2D | null; encre: string; prise: [number, number]; taille: number }
 interface Brute { personne: number[][]; piece: number[][]; teinte: [number, number, number]; prise: [number, number]; taille: number }
@@ -11,7 +12,7 @@ const LARGE = 1120, MUR = [231, 224, 214];
 const tracer = (anneaux: number[][]) => { const p = new Path2D(); for (const r of anneaux) { let x = r[0], y = r[1]; p.moveTo(x, y); for (let i = 2; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; p.lineTo(x, y); } p.closePath(); } return p; };
 let poses: Promise<Record<string, Pose>> | null = null;
 export function lirePoses() {
-  poses ??= fetch('/ombres/poses.json').then(r => { if (!r.ok) throw new Error('poses'); return r.json() as Promise<Record<string, Brute>>; })
+  poses ??= fetch(fichier('/ombres/poses.json')).then(r => { if (!r.ok) throw new Error('poses'); return r.json() as Promise<Record<string, Brute>>; })
     .then(j => Object.fromEntries(Object.entries(j).map(([id, v]) => {
       const encre = v.piece.length ? v.teinte.map((c, i) => Math.round((c / MUR[i]) * 255)) : v.teinte;   // en mode produit, l'encre compense la couleur du mur
       return [id, { personne: tracer(v.personne), piece: v.piece.length ? tracer(v.piece) : null, encre: `rgb(${encre.join(' ')})`, prise: v.prise, taille: v.taille }];

@@ -1,5 +1,6 @@
 /** Un seul panier pour les deux côtés. L'ombre de la pièce s'en va dans le panier, la pièce reste au mur. */
 import { gsap, calme, defilement } from './mouvement';
+import { fichier, lien } from './adresse';
 import { preparerPiece } from './emporter';
 import { catalogue, piece, prix, type Piece } from './pieces';
 
@@ -7,13 +8,13 @@ const CLE = 'filgrain:panier'; type Ligne = { id: string; n: number };
 let lignes: Ligne[] = []; try { lignes = JSON.parse(localStorage.getItem(CLE) ?? '[]'); } catch { lignes = []; }
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(lignes)); } catch { /* tant pis */ } };
 const total = () => lignes.reduce((s, l) => s + l.n, 0);
-const D = document, R = () => D.documentElement.dataset.racine ?? '', boite = () => D.querySelector<HTMLDialogElement>('dialog.panier')!, bouton = () => D.querySelector<HTMLElement>('.panier-bouton')!, annonce = (t: string) => { D.querySelector('.annonce')!.textContent = t; };
+const D = document, boite = () => D.querySelector<HTMLDialogElement>('dialog.panier')!, bouton = () => D.querySelector<HTMLElement>('.panier-bouton')!, annonce = (t: string) => { D.querySelector('.annonce')!.textContent = t; };
 
 export function dessiner() {
   const n = total(), c = bouton().querySelector('.panier-nombre')!; c.textContent = String(n); bouton().setAttribute('aria-label', n ? `Panier, ${n} article${n > 1 ? 's' : ''}` : 'Panier, vide');
   const groupe = (m: 'fil' | 'grain') => { const L = lignes.filter(l => piece(l.id)?.monde === m); return L.length ? `<section class="panier__cote panier__cote--${m}"><h3>${m === 'fil' ? 'Fil' : 'Grain'}</h3><ul>${L.map(l => ligne(piece(l.id)!, l.n)).join('')}</ul></section>` : ''; };
-  const ligne = (p: Piece, k: number) => `<li data-id="${p.id}"><img src="${D.documentElement.dataset.images ?? '/'}img/${p.id}.webp" alt="" width="72" height="90"><div><b>${p.nom}</b><span>${prix(p)}</span><div class="quantite"><button type="button" data-moins aria-label="Retirer un exemplaire de ${p.nom}">−</button><output>${k}</output><button type="button" data-plus aria-label="Ajouter un exemplaire de ${p.nom}">+</button></div></div></li>`;
-  boite().querySelector('.panier__corps')!.innerHTML = n ? groupe('fil') + groupe('grain') : `<p class="panier__vide">Rien pour l’instant.</p><p class="panier__portes"><a class="bouton" href="${R()}/fil">Voir les pièces</a><a class="bouton bouton--bleu" href="${R()}/grain">Voir le café</a></p>`;
+  const ligne = (p: Piece, k: number) => `<li data-id="${p.id}"><img src="${fichier(`/img/${p.id}.webp`)}" alt="" width="72" height="90"><div><b>${p.nom}</b><span>${prix(p)}</span><div class="quantite"><button type="button" data-moins aria-label="Retirer un exemplaire de ${p.nom}">−</button><output>${k}</output><button type="button" data-plus aria-label="Ajouter un exemplaire de ${p.nom}">+</button></div></div></li>`;
+  boite().querySelector('.panier__corps')!.innerHTML = n ? groupe('fil') + groupe('grain') : `<p class="panier__vide">Rien pour l’instant.</p><p class="panier__portes"><a class="bouton" href="${lien('/fil')}">Voir les pièces</a><a class="bouton bouton--bleu" href="${lien('/grain')}">Voir le café</a></p>`;
   boite().querySelector<HTMLElement>('.panier__pied')!.hidden = !n;
 }
 /** La pièce telle qu'on la voit en ce moment, dans une scène ou sur sa fiche : c'est de là que part son ombre. */

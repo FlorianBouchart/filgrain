@@ -8,6 +8,7 @@ import { Corde, pinceur, tracer } from './corde';
 import { Etoffe } from './etoffe';
 import { Tasse } from './lait';
 import { poserTitre } from './poser';
+import { fichier } from './adresse';
 
 export type Ou = 'mur' | 'fil' | 'grain'; const large = () => innerWidth >= 900, borne = (x: number) => Math.max(0, Math.min(1, x));
 export const place = (ou: Ou) => (large() ? { mur: 0.5, fil: 0.965, grain: 0.035 } : { mur: 0.52, fil: 1, grain: 0 })[ou];
@@ -20,7 +21,7 @@ export class Seuil {
     this.s.p = this.dernier = place(ou); this.mesurer(); this.oeil = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; }); this.oeil.observe(el);
     if (calme()) { this.figer(); return; }
     el.classList.add('vif'); if (intro) { this.s.p = this.dernier = 1.02; } this.peindre(); gsap.ticker.add(this.battre);
-    const demarrer = async () => { const m = new Etoffe(); if (!m.ok || !(await m.prendre('carre', '/img/carre.webp', () => !signal.aborted))) return; this.soie = m; const g = m.marge; Object.assign(m.c.style, { position: 'absolute', left: `${-g * 100}%`, top: `${-g / m.haut * 100}%`, width: `${(1 + 2 * g) * 100}%`, height: `${(1 + 2 * g / m.haut) * 100}%`, maxWidth: 'none', pointerEvents: 'none' }); m.dessiner(this.objet.offsetWidth); this.objet.append(m.c); this.objet.classList.add('en-vie'); }; void demarrer();
+    const demarrer = async () => { const m = new Etoffe(); if (!m.ok || !(await m.prendre('carre', fichier('/img/carre.webp'), () => !signal.aborted))) return; this.soie = m; const g = m.marge; Object.assign(m.c.style, { position: 'absolute', left: `${-g * 100}%`, top: `${-g / m.haut * 100}%`, width: `${(1 + 2 * g) * 100}%`, height: `${(1 + 2 * g / m.haut) * 100}%`, maxWidth: 'none', pointerEvents: 'none' }); m.dessiner(this.objet.offsetWidth); this.objet.append(m.c); this.objet.classList.add('en-vie'); }; void demarrer();
     el.addEventListener('pointermove', e => this.bouger(e), { signal, passive: true }); el.addEventListener('pointerleave', () => { this.pince.sortir(); this.tasse.arreter(); this.soie?.lacher(); this.viser(null); }, { signal });
     el.addEventListener('pointerdown', e => { this.glisse = 0; this.x0 = e.clientX; this.y0 = e.clientY; if (this.surSoie(e)) { const [x, y] = this.dansSoie(e); if (x > 0 && x < 1 && y > 0 && y < 1.05) this.soie?.saisir(x, y); } }, { signal });
     for (const n of ['pointerup', 'pointercancel'] as const) addEventListener(n, () => { this.soie?.lacher(); this.tasse.arreter(); }, { signal });

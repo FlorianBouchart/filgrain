@@ -21,11 +21,12 @@ import { monterCartes } from './cartes';
 import { monterSemaine } from './semaine';
 import { monterFoule } from './foule';
 import type { Monde } from './pieces';
+import { chemin, fichier } from './adresse';
 
 type Avant = Event & { loader: () => Promise<void>; direction: string; from: URL; to: URL; sourceElement?: Element };
 const D = document, racine = D.documentElement;
-const monde = (u: URL): Monde | null => { const m = u.pathname.split('/')[1]; return m === 'fil' || m === 'grain' ? m : null; };
-const fiche = (u: URL) => u.pathname.split('/')[2] || undefined;   // /fil/carre : « carre »
+const monde = (u: URL): Monde | null => { const m = chemin(u).split('/')[1]; return m === 'fil' || m === 'grain' ? m : null; };
+const fiche = (u: URL) => chemin(u).split('/')[2] || undefined;   // /fil/carre : « carre »
 const titre = () => D.querySelector<HTMLElement>('main h1');
 const attendre = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 /** L'image qu'on verra en premier : on l'attend un peu, pour ne pas découvrir une page à moitié peinte. */
@@ -33,7 +34,7 @@ const premiere = () => Promise.race([Promise.resolve(D.querySelector<HTMLImageEl
 
 /* ------------------------------------------------------------------ monter, démonter */
 let demonter = () => {}, seuil: Seuil | null = null;
-const ou = (u: URL): Ou | null => { const c = u.pathname.replace(/\/$/, ''); return c === '' ? 'mur' : c === '/fil' ? 'fil' : c === '/grain' ? 'grain' : null; };
+const ou = (u: URL): Ou | null => { const c = chemin(u); return c === '' ? 'mur' : c === '/fil' ? 'fil' : c === '/grain' ? 'grain' : null; };
 /** L'ouverture reste en place d'une page à l'autre. On ne la refait que si la page n'en avait pas. */
 function poserSeuil(intro = false) { const el = D.querySelector<HTMLElement>('main .seuil'), o = ou(new URL(location.href)); if (seuil && seuil.el !== el) { seuil.ranger(); seuil = null; } if (!el || !o) return; if (seuil) seuil.regler(o); else { el.dataset.ou = o; seuil = new Seuil(el, o, intro); } }
 function monter(intro = false) {
@@ -113,7 +114,7 @@ D.addEventListener('click', e => { const a = (e.target as Element).closest<HTMLE
 
 /* ------------------------------------------------------------------ première page, puis les suivantes */
 async function demarrer() {
-  window.Ombre.dossier = '/ombres/'; reglerLeCalme(); brancherPanier(); brancherMenu(); brancherLettres(); brancherVivants();
+  window.Ombre.dossier = fichier('/ombres/'); reglerLeCalme(); brancherPanier(); brancherMenu(); brancherLettres(); brancherVivants();
   await Promise.race([D.fonts.ready, attendre(1200)]);                // une police lente ne bloque jamais la page
   try { sessionStorage.setItem('filgrain:intro', '1'); } catch { /* sans mémoire : pas d'intro */ }
   const intro = racine.dataset.intro !== undefined && performance.now() < 1450; if (!intro) delete racine.dataset.intro;   // trop tard : on ne rejoue pas ce qui est déjà à l'écran

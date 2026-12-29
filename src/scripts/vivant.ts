@@ -2,6 +2,7 @@
 import { gsap, calme } from './mouvement';
 import { Etoffe, aMatiere } from './etoffe';
 import { Comptoir, aGeste } from './comptoir';
+import { fichier } from './adresse';
 
 type Moteur = Etoffe | Comptoir;
 let tissu: Etoffe | null = null, comptoir: Comptoir | null = null, ici: { o: HTMLElement; m: Moteur; l: number; zoom: number; fin: number; auto: number } | null = null, demande = 0, voulue: HTMLElement | null = null;
@@ -17,7 +18,7 @@ export function eteindre(o?: HTMLElement) { voulue = null; demande++; if (!ici |
 export async function ranimer(o: HTMLElement, { zoom = 1, auto = 0 } = {}) {
   const id = o.dataset.piece!; if (calme() || !(aMatiere(id) || aGeste(id))) return; if (ici?.o === o && (ici.fin > 0 || ici.auto > 0)) { ici.fin = 0; ici.auto = auto; ici.m.vie = 1; ici.m.souffle = 1; ici.m.entrer(); return; } if (ici?.o === o || voulue === o) return;
   const n = ++demande; voulue = o; const m: Moteur = aMatiere(id) ? (tissu ??= new Etoffe()) : (comptoir ??= new Comptoir()); if (!m.ok) return;
-  const oui = await m.prendre(id, `/img/${id}.webp`, () => n === demande && o.isConnected); if (!oui) return;
+  const oui = await m.prendre(id, fichier(`/img/${id}.webp`), () => n === demande && o.isConnected); if (!oui) return;
   if (ici) { ici.o.classList.remove('en-vie'); ici.m.c.remove(); } else gsap.ticker.add(battre); const c = cadre(o), g = m.marge; voulue = null;
   Object.assign(m.c.style, { position: 'absolute', left: `${c.x - c.l * g}px`, top: `${c.y - c.l * g}px`, width: `${c.l * (1 + 2 * g)}px`, height: `${c.h + 2 * g * c.l}px`, maxWidth: 'none', pointerEvents: 'none' });
   ici = { o, m, l: c.l, zoom, fin: 0, auto }; m.souffle = auto ? 0 : 1; if (m instanceof Etoffe && o.closest('[data-monde="grain"]')) m.encre = [0.07, 0.208, 0.49]; if (m instanceof Comptoir) m.ombre = o.classList.contains('objet--pose') ? [0.06 * o.offsetWidth / c.l, -0.02 * o.offsetHeight / c.l] : [0.05 * o.offsetWidth / c.l, 0.034 * o.offsetHeight / c.l]; m.dessiner(c.l, zoom); o.append(m.c); o.classList.add('en-vie'); m.entrer();

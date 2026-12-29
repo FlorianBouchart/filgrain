@@ -6,11 +6,12 @@
  */
 import { gsap, calme, defilement } from './mouvement';
 import { Corde } from './corde';
+import { fichier } from './adresse';
 
 export type Changer = () => void | Promise<void>; export type Passage = 'tisser' | 'infuser' | 'tirer';
 export interface Depart { x: number; y: number; sens: 1 | -1; vers: 'fil' | 'grain' | null }
 const BRUN = '#2b1a10', CUIR = '#3a1d10', BLEU = '#1b4fb6', NUIT = '#12357d', CRAIE = '#efe9dd', MUR = '#e6e0d7', CAFE = '#5b4334', GESTES = ['pointerdown', 'keydown', 'wheel'] as const, borne = (x: number) => Math.max(0, Math.min(1, x));
-const murs = new Map<string, HTMLImageElement>(); export const preparerMurs = () => { for (const n of ['mur', 'mur-ombre']) if (!murs.has(n)) { const i = new Image(); i.src = `/img/${n}.webp`; murs.set(n, i); } };
+const murs = new Map<string, HTMLImageElement>(); export const preparerMurs = () => { for (const n of ['mur', 'mur-ombre']) if (!murs.has(n)) { const i = new Image(); i.src = fichier(`/img/${n}.webp`); murs.set(n, i); } };
 type Peindre = (x: CanvasRenderingContext2D, W: number, H: number, s: { a: number; b: number }, dt: number) => void;
 let enCours: gsap.core.Timeline | null = null;
 

@@ -16,4 +16,8 @@ Puis ouvrir http://localhost:4321.
 
 `npm test` lance 37 contrôles avec le Chrome installé. `npm run test:partout` ajoute les moteurs de Safari et de Firefox, à télécharger d'abord (`npx playwright install`).
 
-Le formulaire n'envoie rien. Rien n'est en ligne.
+Le formulaire n'envoie rien et rien ne se vend : c'est un prototype.
+
+En ligne : https://florianbouchart.github.io/filgrain/. Chaque envoi sur `main` construit et publie le site (`.github/workflows/pages.yml`). Il est alors dans le dossier `/filgrain` : dans les pages, écrire les liens depuis la racine, `src/middleware.ts` ajoute le dossier ; dans les scripts, passer par `src/scripts/adresse.ts`. Pour tester cette version : `BASE=/filgrain`.
+
+Les moteurs de recherche sont priés de ne pas le montrer (`noindex` dans `src/layouts/Mur.astro`) : à retirer le jour de l'ouverture.

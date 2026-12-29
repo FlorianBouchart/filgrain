@@ -1,17 +1,21 @@
 // Le site construit, dans les cas faciles et dans les cas difficiles. npm test
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
 
+/* BASE=/filgrain : les mêmes tests, avec le site dans un dossier, comme en ligne. */
+const BASE = process.env.BASE ?? '', lien = (p: string) => (BASE && !p.endsWith('.html') ? `${BASE}${p.replace(/\/$/, '')}/` : BASE + p);
+const placer = (p: Page) => { const aller = p.goto.bind(p); p.goto = (u, o) => aller(lien(u), o); return p; }, nouvelle = async (c: BrowserContext) => placer(await c.newPage());
+const test = base.extend({ page: async ({ page }, suite) => { await suite(placer(page)); } });
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const PAGES = ['/', '/fil', '/grain', '/fil/double', '/fil/plisse', '/fil/carre', '/grain/tasse', '/la-maison', '/questions', '/liste-d-attente', '/mentions-legales', '/404.html'];
 /** La page est là et plus rien ne la couvre. */
 const pret = (p: Page) => p.waitForFunction(() => document.documentElement.classList.contains('pret') && document.querySelector('canvas.passage')!.hasAttribute('hidden') && document.documentElement.dataset.tirage === undefined && document.documentElement.dataset.intro === undefined);
-const chemin = (p: Page) => new URL(p.url()).pathname.replace(/\/$/, '') || '/';
-const cliquer = (p: Page, href: string) => p.evaluate(h => ([...document.querySelectorAll<HTMLElement>(`a[href="${h}"]`)].find(a => a.getClientRects().length) ?? document.querySelector<HTMLElement>(`a[href="${h}"]`)!).click(), href);
+const chemin = (p: Page) => new URL(p.url()).pathname.slice(BASE.length).replace(/\/$/, '') || '/';
+const cliquer = (p: Page, href: string) => p.evaluate(h => ([...document.querySelectorAll<HTMLElement>(`a[href="${h}"]`)].find(a => a.getClientRects().length) ?? document.querySelector<HTMLElement>(`a[href="${h}"]`)!).click(), lien(href));
 const etat = (p: Page) => p.evaluate(() => ({ monde: document.documentElement.dataset.monde, page: document.documentElement.dataset.page, focus: document.activeElement?.tagName, y: Math.round(scrollY), bloque: document.documentElement.classList.contains('bloque') }));
 async function arriver(p: Page, ou: string) { await expect.poll(() => chemin(p), { timeout: 15000 }).toBe(ou); await p.waitForTimeout(60); await pret(p); await p.waitForTimeout(80); }
 /** Le même, sans délai ajouté : pour mesurer une durée. */
-const pret2 = async (p: Page, ou: string) => { await p.waitForFunction(h => location.pathname.replace(/\/$/, '') === h && document.documentElement.classList.contains('pret') && document.querySelector('canvas.passage')!.hasAttribute('hidden') && document.documentElement.dataset.tirage === undefined, ou); };
+const pret2 = async (p: Page, ou: string) => { await p.waitForFunction(h => location.pathname.replace(/\/$/, '') === h.replace(/\/$/, '') && document.documentElement.classList.contains('pret') && document.querySelector('canvas.passage')!.hasAttribute('hidden') && document.documentElement.dataset.tirage === undefined, BASE + ou); };
 const erreurs: string[] = [];
 test.beforeEach(({ page }) => { erreurs.length = 0; page.on('pageerror', e => erreurs.push(String(e))); page.on('console', m => { if (m.type() === 'error') erreurs.push(m.text()); }); });
 
@@ -90,11 +94,11 @@ test('un lien touché pendant la fin de la transition', async ({ page }) => {
   await arriver(page, '/fil'); expect((await etat(page)).monde).toBe('fil');
 });
 test('page lente : l’écran reste couvert, l’ancienne page ne réapparaît pas', async ({ page }) => {
-  await page.goto('/fil'); await pret(page); await page.route('**/grain*', async r => { await new Promise(f => setTimeout(f, 2200)); await r.continue(); });
+  await page.goto('/fil'); await pret(page); await page.route(/\/grain\/?(\?.*)?$/, async r => { await new Promise(f => setTimeout(f, 2200)); await r.continue(); });
   await cliquer(page, '/grain'); await page.waitForTimeout(1700); await expect(page.locator('html[data-tirage] .seuil')).toBeVisible(); expect(chemin(page)).toBe('/fil'); await arriver(page, '/grain');
 });
 test('le téléchargement échoue : on arrive quand même', async ({ page }) => {
-  await page.goto('/fil'); await pret(page); let n = 0; await page.route('**/grain*', r => (++n === 1 ? r.abort() : r.continue())); await cliquer(page, '/grain'); await arriver(page, '/grain');
+  await page.goto('/fil'); await pret(page); let n = 0; await page.route(/\/grain\/?(\?.*)?$/, r => (++n === 1 ? r.abort() : r.continue())); await cliquer(page, '/grain'); await arriver(page, '/grain');
 });
 test('dix allers-retours : aucune animation ni aucun défilement oublié', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 }); await page.goto('/fil'); await pret(page); await page.waitForTimeout(400); const compter = () => page.evaluate(() => document.querySelectorAll('.pin-spacer').length + document.querySelectorAll('.lettre').length + document.querySelectorAll('.envol').length);
@@ -119,11 +123,11 @@ test('aucun bouton n’arrête les animations, et un ancien choix « Pause » ne
   for (const p of ['/', '/fil', '/grain', '/fil/double']) { await page.goto(p); await pret(page); expect(await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => /pause|reprendre|animation/i.test(b.textContent + (b.getAttribute('aria-label') ?? ''))).length), p).toBe(0); expect(await page.evaluate(() => document.documentElement.dataset.mouvement), p).toBeUndefined(); }
 });
 test('mouvement réduit : bonne page, texte visible, rien ne bouge', async ({ browser }) => {
-  const c = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 760 } }), p = await c.newPage(); await p.goto('/fil'); await pret(p); await expect(p.locator('.seuil__cote--fil .seuil__long')).toBeVisible();
+  const c = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 760 } }), p = await nouvelle(c); await p.goto('/fil'); await pret(p); await expect(p.locator('.seuil__cote--fil .seuil__long')).toBeVisible();
   const a = await p.screenshot(); await p.waitForTimeout(900); expect(a.equals(await p.screenshot())).toBe(true); await cliquer(p, '/grain'); await arriver(p, '/grain'); await c.close();
 });
 test('sans JavaScript : tout est là', async ({ browser }) => {
-  const c = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 760 } }), p = await c.newPage(); await p.goto('/');
+  const c = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 760 } }), p = await nouvelle(c); await p.goto('/');
   await expect(p.locator('.seuil__cote--fil .seuil__court')).toBeVisible(); await p.mouse.click(60, 600); await expect.poll(() => chemin(p)).toBe('/grain'); await expect(p.locator('.rai__texte').nth(2)).toBeVisible(); await p.goto('/fil'); await expect(p.locator('.seuil__cote--fil .seuil__long')).toBeVisible(); await expect(p.locator('.suspendu')).toHaveCount(8); await p.goto('/fil/double'); await expect(p.locator('.survous .vive__portee')).toBeVisible(); await expect(p.locator('.autres li')).toHaveCount(4); await c.close();
 });
 test('accessibilité : aucune erreur axe', async ({ page }) => {
@@ -137,8 +141,8 @@ test('accessibilité : aucune erreur axe', async ({ page }) => {
 test('depuis une carte de l’accueil : la fiche s’ouvre, et le retour nous rend notre place', async ({ page }) => {
   for (const viewport of [{ width: 390, height: 760 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport); await page.goto('/'); await pret(page); await page.waitForTimeout(2600);
-    await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('.etal')!.getBoundingClientRect().top + scrollY + 40)); await page.waitForTimeout(1500); await page.locator('.carte a[href="/fil/carre"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(900); const y = (await etat(page)).y;
-    await page.locator('.carte a[href="/fil/carre"]').click(); await arriver(page, '/fil/carre'); expect((await etat(page)).focus).toBe('H1'); expect(await page.locator('.emporte').count()).toBe(0);
+    await page.evaluate(() => scrollTo(0, document.querySelector<HTMLElement>('.etal')!.getBoundingClientRect().top + scrollY + 40)); await page.waitForTimeout(1500); await page.locator(`.carte a[href="${lien('/fil/carre')}"]`).scrollIntoViewIfNeeded(); await page.waitForTimeout(900); const y = (await etat(page)).y;
+    await page.locator(`.carte a[href="${lien('/fil/carre')}"]`).click(); await arriver(page, '/fil/carre'); expect((await etat(page)).focus).toBe('H1'); expect(await page.locator('.emporte').count()).toBe(0);
     await page.goBack(); await arriver(page, '/'); await page.waitForTimeout(600); expect(Math.abs((await etat(page)).y - y)).toBeLessThan(4);
   }
   expect(erreurs).toEqual([]);
@@ -150,12 +154,12 @@ test('la semaine : trois personnes passent, le sac finit en grand, le bouton mar
 });
 test('le menu : au clavier, il s’ouvre, se ferme, et mène à la pièce', async ({ page }) => {
   await page.goto('/fil'); await pret(page); await page.locator('.menu-bouton').focus(); await page.keyboard.press('Enter'); await expect(page.locator('dialog.menu')).toBeVisible(); await page.waitForTimeout(700); await page.keyboard.press('Escape'); await expect(page.locator('dialog.menu')).toBeHidden(); await expect(page.locator('.menu-bouton')).toBeFocused();
-  await page.keyboard.press('Enter'); await page.waitForTimeout(700); await page.click('.menu a[href="/fil/gants"]'); await arriver(page, '/fil/gants'); expect((await etat(page)).bloque).toBe(false); await page.click('.menu-bouton'); await expect(page.locator('dialog.menu')).toBeVisible(); expect(erreurs).toEqual([]);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(700); await page.click(`.menu a[href="${lien('/fil/gants')}"]`); await arriver(page, '/fil/gants'); expect((await etat(page)).bloque).toBe(false); await page.click('.menu-bouton'); await expect(page.locator('dialog.menu')).toBeVisible(); expect(erreurs).toEqual([]);
 });
 test('la fiche : vues, taille, ordinateur, barre d’achat', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 760 }); await page.goto('/fil/double'); await pret(page);
   await page.click('.vues__choix button:nth-child(3)'); await expect(page.locator('.vues__vue').nth(2)).toHaveAttribute('data-la', ''); await page.waitForTimeout(900); await expect(page.locator('.vues__vue[data-la]')).toHaveCount(1);
-  await page.locator('.ordi label').nth(2).click(); await expect(page.locator('[data-reponse="15"]')).toBeVisible(); await expect(page.locator('[data-reponse="13"]')).toBeHidden(); await expect(page.locator('[data-reponse="15"] a')).toHaveAttribute('href', '/fil/plisse');
+  await page.locator('.ordi label').nth(2).click(); await expect(page.locator('[data-reponse="15"]')).toBeVisible(); await expect(page.locator('[data-reponse="13"]')).toBeHidden(); await expect(page.locator('[data-reponse="15"] a')).toHaveAttribute('href', lien('/fil/plisse'));
   await page.locator('.taille input').scrollIntoViewIfNeeded(); await page.locator('.taille input').fill('165'); await expect(page.locator('.taille output')).toHaveText('1 m 65'); await expect(page.locator('.achat')).toHaveAttribute('data-la', ''); await page.click('.achat .bouton'); await expect(page.locator('.panier-nombre')).toHaveText('1');
   await cliquer(page, '/fil/plisse'); await arriver(page, '/fil/plisse'); await expect(page.locator('.taille output')).toHaveText('1 m 65'); await page.locator('.gestes button').nth(1).click(); await expect(page.locator('.geste').nth(1)).toHaveAttribute('data-la', ''); expect(erreurs).toEqual([]);
 });
@@ -207,6 +211,6 @@ test('trois passages : on tisse côté accessoires, on infuse côté café, on t
 });
 test('les deux mondes ne se mélangent pas : chaque côté ne montre que ses pièces, l’onglet dit où l’on est', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [ou, autre] of [['/fil', 'grain'], ['/grain', 'fil']]) { await page.goto(ou); await pret(page); expect(await page.locator(`main > :not(.seuil):not(.voisine) a[href^="/${autre}/"]`).count(), ou).toBe(0); await expect(page.locator('.mondes a[aria-current]')).toHaveText(ou === '/fil' ? 'Accessoires' : 'Café'); }
+  for (const [ou, autre] of [['/fil', 'grain'], ['/grain', 'fil']]) { await page.goto(ou); await pret(page); expect(await page.locator(`main > :not(.seuil):not(.voisine) a[href^="${BASE}/${autre}/"]`).count(), ou).toBe(0); await expect(page.locator('.mondes a[aria-current]')).toHaveText(ou === '/fil' ? 'Accessoires' : 'Café'); }
   await page.goto('/'); await pret(page); for (const [s, ici] of [['.etal', 'fil'], ['.comptoir', 'grain'], ['.lettre-bloc', 'maison']]) { await page.evaluate(c => { const e = document.querySelector(c)!; scrollTo({ top: e.getBoundingClientRect().top + scrollY + 120, behavior: 'instant' }); }, s); await expect(page.locator('.entete'), s).toHaveAttribute('data-ici', ici); }
 });
