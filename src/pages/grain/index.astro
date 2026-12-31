@@ -1,48 +1,33 @@
 ---
+/** Le café. Le comptoir, puis ce qu'on emporte à la maison, puis la carte et la table. Rien des accessoires. */
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Mur from '../../layouts/Mur.astro';
-import Seuil from '../../components/Seuil.astro';
+import Scene from '../../components/Scene.astro';
 import Objet from '../../components/Objet.astro';
 import Tasses from '../../components/Tasses.astro';
-import { Image } from 'astro:assets';
-import boutique from '../../assets/boutique.jpg';
 import table from '../../assets/gestes/cafe-table.jpg';
-import Voisine from '../../components/Voisine.astro';
 import { prix } from '../../scripts/pieces';
 const pieces = (await getCollection('catalogue', p => p.data.monde === 'grain')).sort((a, b) => a.data.ordre - b.data.ordre);
 ---
 <Mur page="grain" monde="grain" titre="Grain, le café" description="Du café en grains, une tasse, un gobelet et, un jour, un café où l’on pourra rester travailler.">
   <h1 class="invisible" tabindex="-1">Grain, le café</h1>
-  <Seuil ou="grain" />
+  <Scene ou="grain" />
 
-  <div class="rai" id="comptoir">
-    <div class="rai__cadre">
-      <h2 class="rai__titre">Cinq minutes ou tout l’après-midi</h2>
-      <i class="rai__sol" aria-hidden="true"></i><i class="rai__lumiere" aria-hidden="true"></i>
-      <div class="rai__objets">{pieces.map(({ id, data: p }) => <div class="pose"><Objet id={id} image={p.image} pose nuit /></div>)}</div>
-      <div class="rai__textes">
-        {pieces.map(({ id, data: p }, i) => (
-          <div class="rai__texte" data-actif={i === 0 ? '' : undefined}>
-            <h3><a href={`/grain/${id}`}>{p.nom}</a></h3><p>{p.accroche}</p><p class="prix">{prix(p)}</p>
-            <button class="bouton" type="button" data-ajouter={id}>Ajouter au panier</button>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
+  <section class="rayon" id="pieces" aria-labelledby="rayon-titre">
+    <h2 id="rayon-titre">Le café, chez vous</h2>
+    <ul>{pieces.map(({ id, data: p }) => (
+      <li><a href={`/grain/${id}`}><span class="sur-comptoir"><Objet id={id} image={p.image} nu pose naturel /></span><h3>{p.nom}</h3></a><p>{p.quoi}</p>
+        <div class="rayon__achat"><span>{prix(p)}</span><button class="bouton" type="button" data-ajouter={id} aria-label={`Ajouter ${p.nom} au panier`}>Ajouter</button></div></li>
+    ))}</ul>
+  </section>
 
   <Tasses />
 
-  <div class="lieu">
-    <h2>Un café où vous pourrez rester</h2>
-    <div class="lieu__vue" tabindex="0" role="group" aria-label="La boutique, à faire glisser"><Image src={boutique} alt="Une boutique en deux moitiés : à gauche, sous FIL, les vêtements ; à droite, sous GRAIN, le café ; une grande table au milieu." widths={[1280, 1900, 2600, 3240]} sizes="(min-width: 900px) 100vw, 131svh" format="webp" quality={80} loading="lazy" /></div>
-    <p>Les accessoires à gauche, le café à droite et, au milieu, une grande table pour travailler. La boutique n’existe pas encore, on la dessine en ce moment.</p>
-  </div>
-
   <section class="table" aria-labelledby="table-titre">
     <div class="table__photo"><Image src={table} alt="Quelqu’un, en ombre bleue, travaille à une petite table ronde, un ordinateur et une tasse devant soi." widths={[480, 800, 1280]} sizes="(min-width: 900px) 44vw, 100vw" format="webp" quality={82} loading="lazy" /></div>
-    <div class="table__dit"><h2 id="table-titre">15 h, même table</h2><p class="chapeau">Vous regardez si quelqu’un attend.</p><p>Ici, une table pour travailler n’est pas une table qu’on vous prête. C’est l’idée de départ du lieu.</p></div>
+    <div class="table__dit"><h2 id="table-titre">15 h, même table</h2><p class="chapeau">Vous regardez si quelqu’un attend.</p><p>Ici, une table pour travailler n’est pas une table qu’on vous prête. C’est l’idée de départ du lieu. Il n’existe pas encore, on le dessine en ce moment.</p></div>
   </section>
 
-  <Voisine vers="fil" />
+  <p class="a-cote"><a href="/fil">Aller aux accessoires, juste à côté</a></p>
 </Mur>

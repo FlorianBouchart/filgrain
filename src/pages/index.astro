@@ -1,46 +1,10 @@
 ---
+/** L'accueil ne pose qu'une question : les accessoires, ou le café ? */
 import Mur from '../layouts/Mur.astro';
-import Seuil from '../components/Seuil.astro';
-import Lisiere from '../components/Lisiere.astro';
-import Objet from '../components/Objet.astro';
-import Carte from '../components/Carte.astro';
-import Inscription from '../components/Inscription.astro';
-import { getCollection } from 'astro:content';
-import { prix } from '../scripts/pieces';
-const tout = (await getCollection('catalogue')).sort((a, b) => a.data.ordre - b.data.ordre), fil = tout.filter(p => p.data.monde === 'fil'), grain = tout.filter(p => p.data.monde === 'grain'), double = tout.find(p => p.id === 'double')!;
+import Scene from '../components/Scene.astro';
 const structure = [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'Filgrain', url: Astro.site?.href, logo: new URL('/favicon.svg', Astro.site).href }];
 ---
 <Mur page="accueil" titre="Filgrain, des accessoires et du café" description="Fil, à porter : un sac pour l’ordinateur, un carré de soie, une écharpe, des gants. Grain, à boire : le café. Une jeune marque lancée à deux." {structure}>
   <h1 class="invisible" tabindex="-1">Filgrain. Fil : les accessoires. Grain : le café.</h1>
-  <Seuil ou="mur" />
-
-  <section class="semaine" aria-label="Le Double, du mardi au dimanche">
-    <div class="semaine__cadre">
-      <span class="semaine__repere" aria-hidden="true"></span>
-      <a class="semaine__sac" href="/fil/double" tabindex="-1" aria-hidden="true"><img class="semaine__bleu" src="/img/double-bleu.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async" /><img src="/img/double-brun.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async" /></a>
-      <div class="semaine__etat"><h2>Une semaine, un sac</h2><p>Il reste là. C’est vous qui passez.</p></div>
-      <div class="semaine__etat"><h3>Mardi</h3><p>Costume. Le badge est dans la poche de devant.</p></div>
-      <div class="semaine__etat"><h3>Vendredi</h3><p>Vous partez plus tôt. L’ordinateur est derrière, tout seul.</p></div>
-      <div class="semaine__etat"><h3>Dimanche</h3><p>Un café, un livre, le même sac.</p></div>
-      <div class="semaine__etat semaine__fin">
-        <h2>{double.data.nom}</h2><p class="chapeau">{double.data.accroche}</p><p>{double.data.quoi}<br />{prix(double.data)}</p>
-        <p class="boutons"><a class="bouton" href="/fil/double">Voir Le Double</a></p>
-      </div>
-      <canvas aria-hidden="true"></canvas>
-    </div>
-  </section>
-
-  <section class="etal" id="pieces" aria-labelledby="etal-titre">
-    <div class="etal__haut"><h2 id="etal-titre">Les accessoires</h2><p class="chapeau">Huit pièces pour la semaine, bureau ou pas.</p></div>
-    <ul class="etal__grille">{fil.map(piece => <Carte {piece} />)}</ul>
-  </section>
-
-  <section class="comptoir" id="comptoir" data-monde="grain" aria-labelledby="comptoir-titre">
-    <Lisiere monde="grain" />
-    <div class="comptoir__haut"><h2 id="comptoir-titre">Le café</h2><p class="chapeau">Cinq minutes ou tout l’après-midi. Pour la maison, ou pour la route.</p></div>
-    <ul>{grain.map(({ id, data: p }) => <li><a class="comptoir__lien" href={`/grain/${id}`}><Objet id={id} image={p.image} pose nuit /><h3>{p.nom}</h3></a><p>{p.quoi}</p><p class="carte__bas"><span>{prix(p)}</span><button type="button" data-ajouter={id} aria-label={`Ajouter ${p.nom} au panier`}>Ajouter</button></p></li>)}</ul>
-    <p><a class="bouton" href="/grain">Passer côté café</a></p>
-  </section>
-
-  <section class="lettre-bloc" data-monde="maison" aria-labelledby="lettre-titre"><h2 id="lettre-titre">On vous écrit quand c’est prêt</h2><Inscription /></section>
+  <Scene ou="mur" />
 </Mur>

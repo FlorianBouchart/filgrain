@@ -1,46 +1,36 @@
 ---
+/** La boutique d'accessoires. Le mur, puis les huit pièces, puis Le Double porté une semaine. Rien du café. */
 import { getCollection } from 'astro:content';
 import Mur from '../../layouts/Mur.astro';
-import Seuil from '../../components/Seuil.astro';
-import Objet from '../../components/Objet.astro';
-import Voisine from '../../components/Voisine.astro';
-const pieces = (await getCollection('catalogue', p => p.data.monde === 'fil')).sort((a, b) => a.data.ordre - b.data.ordre);
-const EN_LETTRES = ['Zéro', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix'];
-/** demi-épaisseur du fil : un fil penché est élargi pour garder la même finesse à l'œil */
-const fil = ([x, y]: [number, number]) => `--x:${x};--y:${y};--e:${(0.75 * Math.hypot(1, ((x - 0.5) * 300) / (64 + y * 375))).toFixed(2)}px`;
+import Scene from '../../components/Scene.astro';
+import Carte from '../../components/Carte.astro';
+import { prix } from '../../scripts/pieces';
+const fil = (await getCollection('catalogue', p => p.data.monde === 'fil')).sort((a, b) => a.data.ordre - b.data.ordre), double = fil.find(p => p.id === 'double')!;
 ---
 <Mur page="fil" monde="fil" titre="Fil, les accessoires" description="Un sac où l’ordinateur a sa place à lui, un carré de soie qui va avec un sweat, une écharpe sans boule sous le menton. Huit pièces pour la semaine.">
   <h1 class="invisible" tabindex="-1">Fil, les accessoires</h1>
-  <Seuil ou="fil" />
+  <Scene ou="fil" />
 
-  <div class="portant" id="pieces" style={`--n:${pieces.length}`}>
-    <div class="portant__cadre">
-      <h2>{EN_LETTRES[pieces.length] ?? pieces.length} pièce{pieces.length > 1 ? 's' : ''} pour la semaine</h2>
-      <i class="portant__barre" aria-hidden="true"></i>
-      <ul class="portant__rail" tabindex="0" aria-label="Les pièces, à faire glisser">
-        {pieces.map(({ id, data: p }) => (
-          <li class="suspendu" data-poids={p.poids}>
-            <a href={`/fil/${id}`}>
-              <span class="suspendu__balancier">{p.fils.map(f => <i class="suspendu__fil" style={fil(f)}></i>)}<Objet id={id} image={p.image} /></span>
-              <b>{p.nom}</b><span class="doux">{p.accroche}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </div>
+  <section class="etal" id="pieces" aria-labelledby="etal-titre">
+    <div class="etal__haut"><h2 id="etal-titre">Les accessoires</h2><p class="chapeau">Huit pièces pour la semaine, bureau ou pas.</p></div>
+    <ul class="etal__grille">{fil.map(piece => <Carte {piece} />)}</ul>
+  </section>
 
-  <div class="dedouble">
-    <div class="dedouble__cadre">
-      <div class="dedouble__scene"><img class="dedouble__bleu" src="/img/double-bleu.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async" /><img class="dedouble__brun" src="/img/double-brun.webp" alt="Le Double, un cartable brun et son ombre bleue" width="1100" height="1100" loading="lazy" decoding="async" /></div>
-      <div class="dedouble__dit">
-        <h2>Les autres sacs sont sous la table</h2>
-        <p class="dedouble__note">Devant, une poche de veste. Pour le badge, le téléphone, ce que vous cherchez toujours.</p>
-        <p class="dedouble__note">Derrière, l’ordinateur, tout seul. Vous le sortez sans vider le reste.</p>
-        <p class="dedouble__note"><a class="bouton" href="/fil/double">Voir Le Double</a></p>
+  <section class="semaine" aria-label="Le Double, du mardi au dimanche">
+    <div class="semaine__cadre">
+      <span class="semaine__repere" aria-hidden="true"></span>
+      <a class="semaine__sac" href="/fil/double" tabindex="-1" aria-hidden="true"><img class="semaine__bleu" src="/img/double-bleu.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async" /><img src="/img/double-brun.webp" alt="" width="1100" height="1100" loading="lazy" decoding="async" /></a>
+      <div class="semaine__etat"><h2>Une semaine, un sac</h2><p>Il reste là. C’est vous qui passez.</p></div>
+      <div class="semaine__etat"><h3>Mardi</h3><p>Costume. Le badge est dans la poche de devant.</p></div>
+      <div class="semaine__etat"><h3>Vendredi</h3><p>Vous partez plus tôt. L’ordinateur est derrière, tout seul.</p></div>
+      <div class="semaine__etat"><h3>Dimanche</h3><p>Un café, un livre, le même sac.</p></div>
+      <div class="semaine__etat semaine__fin">
+        <h2>{double.data.nom}</h2><p class="chapeau">{double.data.accroche}</p><p>{double.data.quoi}<br />{prix(double.data)}</p>
+        <p class="boutons"><a class="bouton" href="/fil/double">Voir Le Double</a></p>
       </div>
+      <canvas aria-hidden="true"></canvas>
     </div>
-  </div>
+  </section>
 
-  <Voisine vers="grain" />
+  <p class="a-cote"><a href="/grain">Aller au café, juste à côté</a></p>
 </Mur>

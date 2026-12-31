@@ -19,7 +19,7 @@ export const RECETTES: Record<string, Geste[]> = {
 
 export class Tasse {
   private g: Goutte[] = []; private suite: { a: number; g: Geste }[] = []; private t = 0; private trait: { x0: number; y0: number; x1: number; y1: number; f: number; u: number } | null = null; private dernier: [number, number] | null = null; private jet: { x: number; y: number; a: number } | null = null;
-  /** la taille de la tasse dans son dessin : 1 pour la plus grande */ constructor(readonly c: HTMLCanvasElement, readonly k = 1, private readonly nuit = '#12357d') {}
+  /** la taille de la tasse dans son dessin : 1 pour la plus grande */ constructor(readonly c: HTMLCanvasElement, readonly k = 1, private readonly nuit = '#1b4fb6') {}
   get servie() { return this.g.length > 0 || this.suite.length > 0; } get occupee() { return this.suite.length > 0 || this.trait !== null || this.jet !== null || this.g.some(q => q.r < q.but - 0.002); }
   goutte(x: number, y: number, r: number, c = LAIT) { if (this.g.length > 70) this.g.splice(0, 1); this.g.push({ p: Array.from({ length: 56 }, (_, i) => [Math.cos(i / 56 * 6.2832), Math.sin(i / 56 * 6.2832)]).flat().map((v, i) => (i % 2 ? y : x) + v * 0.004), c, x, y, r: 0.004, but: r }); }
   private pousser(G: Goutte, r2: number) { const d2 = r2 * r2 - G.r * G.r; if (d2 <= 0) return; for (const q of this.g) { const p = q.p; for (let i = 0; i < p.length; i += 2) { const dx = p[i] - G.x, dy = p[i + 1] - G.y, n = dx * dx + dy * dy || 1e-9, f = Math.sqrt(1 + d2 / n); p[i] = G.x + dx * f; p[i + 1] = G.y + dy * f; } if (q !== G) { const dx = q.x - G.x, dy = q.y - G.y, n = dx * dx + dy * dy; if (n > 1e-6) { const f = Math.sqrt(1 + d2 / n); q.x = G.x + dx * f; q.y = G.y + dy * f; } } } G.r = r2; }

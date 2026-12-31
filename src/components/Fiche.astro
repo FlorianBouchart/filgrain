@@ -21,7 +21,7 @@ const structure: Record<string, unknown>[] = [
 ];
 ---
 <Mur page="fiche" monde={p.monde} titre={p.nom} description={`${p.quoi}. ${p.accroche} ${p.texte}`} {structure}>
-  <nav class="fiche__chemin" aria-label="Vous êtes ici"><a href={`/${p.monde}`}>{cote}</a> <span aria-hidden="true">/</span> <span aria-current="page">{p.nom}</span></nav>
+  <nav class="fiche__chemin" aria-label="Vous êtes ici"><a href={`/${p.monde}`}>{fil ? 'Accessoires' : 'Café'}</a> <span aria-hidden="true">/</span> <span aria-current="page">{p.nom}</span></nav>
   <div class="fiche__grille">
     <div class="vues" role="group" aria-label={`Photos : ${p.nom}`}>
       <div class="vues__scene">
@@ -87,7 +87,7 @@ const structure: Record<string, unknown>[] = [
 
   <nav class="autres" aria-labelledby="autres-titre">
     <h2 id="autres-titre">Ce qui va avec</h2>
-    <ul>{avec.map(({ id: autre, data: a }) => <li><a href={`/${a.monde}/${autre}`}><Objet id={autre} image={a.image} pose={!fil} /><b>{a.nom}</b><span>{a.quoi}</span></a></li>)}</ul>
+    <ul>{avec.map(({ id: autre, data: a }) => <li><a href={`/${a.monde}/${autre}`}>{fil ? <Objet id={autre} image={a.image} /> : <span class="sur-comptoir"><Objet id={autre} image={a.image} pose naturel /></span>}<b>{a.nom}</b><span>{a.quoi}</span></a></li>)}</ul>
   </nav>
 
   <div class="achat" inert><img src={`/img/${id}.webp`} alt="" width="44" height="44" loading="lazy" /><p><b>{p.nom}</b><span>{prix(p)}</span></p><button class="bouton" type="button" data-ajouter={id}>Ajouter au panier</button></div>

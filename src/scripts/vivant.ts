@@ -21,12 +21,12 @@ export async function ranimer(o: HTMLElement, { zoom = 1, auto = 0 } = {}) {
   const oui = await m.prendre(id, fichier(`/img/${id}.webp`), () => n === demande && o.isConnected); if (!oui) return;
   if (ici) { ici.o.classList.remove('en-vie'); ici.m.c.remove(); } else gsap.ticker.add(battre); const c = cadre(o), g = m.marge; voulue = null;
   Object.assign(m.c.style, { position: 'absolute', left: `${c.x - c.l * g}px`, top: `${c.y - c.l * g}px`, width: `${c.l * (1 + 2 * g)}px`, height: `${c.h + 2 * g * c.l}px`, maxWidth: 'none', pointerEvents: 'none' });
-  ici = { o, m, l: c.l, zoom, fin: 0, auto }; m.souffle = auto ? 0 : 1; if (m instanceof Etoffe && o.closest('[data-monde="grain"]')) m.encre = [0.07, 0.208, 0.49]; if (m instanceof Comptoir) m.ombre = o.classList.contains('objet--pose') ? [0.06 * o.offsetWidth / c.l, -0.02 * o.offsetHeight / c.l] : [0.05 * o.offsetWidth / c.l, 0.034 * o.offsetHeight / c.l]; m.dessiner(c.l, zoom); o.append(m.c); o.classList.add('en-vie'); m.entrer();
+  ici = { o, m, l: c.l, zoom, fin: 0, auto }; m.souffle = auto ? 0 : 1; if (m instanceof Comptoir) m.ombre = o.classList.contains('objet--pose') ? [0.06 * o.offsetWidth / c.l, -0.02 * o.offsetHeight / c.l] : [0.05 * o.offsetWidth / c.l, 0.034 * o.offsetHeight / c.l]; m.dessiner(c.l, zoom); o.append(m.c); o.classList.add('en-vie'); m.entrer();
 }
 export function reposer(o: HTMLElement) { if (voulue === o) { voulue = null; demande++; } if (ici?.o !== o || ici.fin > 0) return; ici.m.vie = 0; ici.m.souffle = 0; ici.auto = 0; ici.fin = 0.55; }
 
 /* ---- la main, partout où une pièce est posée dans un bloc qui la montre */
-const ZONES = '.suspendu, .autres li, .fiche__vue, .pose, .comptoir li, .carte', de = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>(ZONES) ?? null, piece = (z: HTMLElement) => z.querySelector<HTMLElement>('.objet[data-piece]');
+const ZONES = '.autres li, .fiche__vue, .rayon li, .carte', de = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>(ZONES) ?? null, piece = (z: HTMLElement) => z.querySelector<HTMLElement>('.objet[data-piece]');
 export function brancherVivants() {
   let zone: HTMLElement | null = null, x0 = 0, y0 = 0;
   const quitter = () => { const p = zone && !zone.matches('.carte') && piece(zone); zone = null; if (p) reposer(p); };
@@ -34,5 +34,5 @@ export function brancherVivants() {
   document.documentElement.addEventListener('pointerleave', quitter);
   document.addEventListener('pointermove', e => { if (!ici || ici.fin > 0) return; const b = ici.o.querySelector('img')!.getBoundingClientRect(), c = cadre(ici.o), k = b.width / ici.o.offsetWidth || 1, l = c.l * k; ici.m.main((e.clientX - b.left - c.x * k) / l, (e.clientY - b.top - c.y * k) / l, (e.clientX - x0) / l, (e.clientY - y0) / l); x0 = e.clientX; y0 = e.clientY; }, { passive: true });
   /* au doigt : seulement sur la fiche et au comptoir, là où toucher veut dire regarder */
-  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const z = (e.target as Element).closest<HTMLElement>('.fiche__vue, .pose'), p = z && piece(z); if (!p) return; x0 = e.clientX; y0 = e.clientY; void ranimer(p, { auto: 2.4 }); }, { passive: true });
+  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const z = (e.target as Element).closest<HTMLElement>('.fiche__vue'), p = z && piece(z); if (!p) return; x0 = e.clientX; y0 = e.clientY; void ranimer(p, { auto: 2.4 }); }, { passive: true });
 }

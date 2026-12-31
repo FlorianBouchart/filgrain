@@ -12,25 +12,25 @@
 
 :root {
   --brun: #2b1a10; --cuir: #3a1d10; --ombre: #1b4fb6; --ombre-profonde: #12357d; --mur: #e6e0d7; --craie: #efe9dd; --doux: #5b4334;
-  --marge: 20px; --entete: 56px; --onglets: calc(58px + env(safe-area-inset-bottom));
+  --marge: 20px; --entete: 56px; --onglets: env(safe-area-inset-bottom, 0px);
   --c-poser: cubic-bezier(.22, 1, .36, 1);
   /* une barre du signe, en pourcentages : à poser sur n'importe quel bloc de proportion 208 / 700 */
   --barre: polygon(100.00% 0.00%, 96.43% 7.14%, 93.41% 14.29%, 90.93% 21.43%, 89.01% 28.57%, 87.64% 35.71%, 86.81% 42.86%, 86.54% 50.00%, 86.81% 57.14%, 87.64% 64.29%, 89.01% 71.43%, 90.93% 78.57%, 93.41% 85.71%, 96.43% 92.86%, 100.00% 100.00%, 0.00% 100.00%, 3.57% 92.86%, 6.59% 85.71%, 9.07% 78.57%, 10.99% 71.43%, 12.36% 64.29%, 13.19% 57.14%, 13.46% 50.00%, 13.19% 42.86%, 12.36% 35.71%, 10.99% 28.57%, 9.07% 21.43%, 6.59% 14.29%, 3.57% 7.14%, 0.00% 0.00%);
 }
 :root, [data-monde="fil"] {   /* côté soleil, la valeur par défaut */
-  --fond: var(--mur); --texte: var(--brun); --texte-2: var(--doux); --ombre-ici: var(--ombre); --titre: var(--brun); --titre-2: var(--ombre); --paroi: var(--mur) url(/img/mur.webp);
+  --fond: var(--mur); --texte: var(--brun); --texte-2: var(--doux); --ombre-ici: var(--ombre); --titre: var(--brun); --titre-2: var(--brun); --paroi: var(--mur) url(/img/mur.webp);
   --plein: var(--brun); --sur-plein: var(--craie); --trait: rgb(43 26 16 / .22); --s1: var(--brun); --s2: var(--ombre);
 }
-[data-monde="grain"] {   /* côté ombre : le même mur, sans le soleil */
-  --fond: var(--ombre); --texte: var(--craie); --texte-2: var(--craie); --ombre-ici: var(--ombre-profonde); --titre: var(--craie); --titre-2: var(--craie); --paroi: var(--ombre) url(/img/mur-ombre.webp);
-  --plein: var(--craie); --sur-plein: var(--ombre-profonde); --trait: rgb(239 233 221 / .4); --s1: var(--brun); --s2: var(--craie);
+[data-monde="grain"] {   /* le café : le bois du comptoir */
+  --fond: var(--brun); --texte: var(--craie); --texte-2: var(--craie); --ombre-ici: var(--ombre); --titre: var(--craie); --titre-2: var(--craie); --paroi: var(--brun) url(/img/scene/bois.webp) 0 0 / auto 700px;
+  --plein: var(--craie); --sur-plein: var(--brun); --trait: rgb(239 233 221 / .4); --s1: var(--craie); --s2: var(--ombre);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paroi); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }   /* le toucher a déjà sa réponse : le bouton s'enfonce, la porte s'ouvre */
 body { margin: 0; background: var(--paroi); color: var(--texte); font: 400 1.0625rem/1.5 Hanken, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; } ul { list-style: none; }
-h1, h2, h3, .mondes b, .suspendu b { font-family: Filgrain, Hanken, sans-serif; font-weight: 400; text-transform: uppercase; line-height: .92; }
+h1, h2, h3 { font-family: Filgrain, Hanken, sans-serif; font-weight: 400; text-transform: uppercase; line-height: .92; }
 h1, h2 { color: var(--titre); } h2 { color: var(--titre-2); }
 h1 { text-shadow: calc(var(--h) * .05em) calc(var(--h) * .043em) 0 var(--ombre-ici); }
 h1:focus { outline: 0; }   /* le titre reçoit le focus après un changement de page ; il n'est pas cliquable */
@@ -56,10 +56,10 @@ main { overflow-x: clip; }   /* une ombre qui s'allonge ne doit jamais élargir 
 /* une pièce : l'image, et derrière elle la même image en masque, remplie de bleu. L'ombre se déplace sans être redessinée. */
 .objet { position: relative; display: block; width: 100%; aspect-ratio: var(--ratio, 4 / 5); --pos: 50% 0; --lh: calc(var(--h) + var(--elan) * 1.9); }
 .objet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: var(--pos); translate: calc((var(--lh) - 1) * -1.1%) calc((var(--lh) - 1) * -.95%); }
-.objet__ombre, .objet__nuit { position: absolute; inset: 0; background: var(--ombre-ici); -webkit-mask: var(--img) var(--pos) / contain no-repeat; mask: var(--img) var(--pos) / contain no-repeat; }
+.objet__ombre { position: absolute; inset: 0; background: var(--ombre-ici); -webkit-mask: var(--img) var(--pos) / contain no-repeat; mask: var(--img) var(--pos) / contain no-repeat; }
 .objet__ombre { translate: calc(var(--lh) * 5% * var(--sx, 1)) calc(var(--lh) * 3.4% * var(--sy, 1)); }   /* --sx, --sy : la lampe, qui suit la souris d'un rien */
 .objet--pose { --pos: 50% 100%; } .objet--pose .objet__ombre { translate: calc(var(--lh, 1) * 6% * var(--sx, 1)) calc(var(--lh, 1) * -2%); }
-.objet__nuit { display: none; background: var(--ombre-profonde); opacity: calc((1 - var(--jour)) * .84); }
+
 /* Le Double a déjà son ombre, en cuir : la sienne reste cachée derrière tant qu'on ne le soulève pas. */
 [data-piece="double"]:not(.vive__piece) .objet__ombre { translate: calc((var(--lh) - 1) * 6%) calc((var(--lh) - 1) * 4.4%); }
 .envol { position: fixed; inset: auto; z-index: 60; pointer-events: none; will-change: transform; }
@@ -71,10 +71,8 @@ main { overflow-x: clip; }   /* une ombre qui s'allonge ne doit jamais élargir 
 .signe__soleil { fill: var(--s1); transition: fill .25s; } .signe__ombre { fill: var(--s2); transition: fill .25s; }
 .menu-bouton { min-height: 44px; min-width: 44px; font-weight: 500; text-align: left; } @media (scripting: none) { .menu-bouton { visibility: hidden; } }
 .panier-bouton { min-height: 44px; font-weight: 500; display: inline-flex; gap: 7px; align-items: center; } .panier-nombre { display: inline-block; min-width: 1.6em; padding: 3px 5px; background: var(--plein); color: var(--sur-plein); font-variant-numeric: tabular-nums; line-height: 1.2; text-align: center; }
-.mondes { position: fixed; z-index: 41; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr; }
-.mondes a { height: var(--onglets); padding: 0 16px env(safe-area-inset-bottom); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; color: var(--craie); background: var(--brun); border-top: 4px solid transparent; }
-.mondes b { font-size: 1.375rem; } .mondes span { font-size: .9375rem; line-height: 1; }
-[data-portes] .mondes { translate: 0 100%; visibility: hidden; }   /* devant le fil de l'accueil, les deux côtés sont déjà la navigation */
+
+   /* devant le fil de l'accueil, les deux côtés sont déjà la navigation */
 
 /* ============================================================ la première page : elle se pose en CSS, dès le premier affichage, sans attendre le script */
 @keyframes poser { from { --h: 7; opacity: 0; translate: -.15em -.13em; } }
@@ -86,32 +84,16 @@ html[data-premiere] .fiche h1 { animation: poser .85s var(--c-poser) backwards; 
 html[data-premiere] .fiche__bloc { animation: poser-bloc .6s var(--c-poser) calc(.1s + var(--i, 0) * .08s) backwards; }
 html[data-premiere] .fiche__vue .objet { animation: poser-piece .9s var(--c-poser) backwards; }
 /* l'ouverture, une fois par visite : le nom d'abord ; si le script n'arrive pas en 4 s, l'accueil se montre quand même */
-html[data-intro] .intro { display: grid; } html[data-intro] .intro path { animation: lettre .6s var(--c-poser) calc(var(--i, 0) * .04s) backwards; }
-.intro path:nth-child(2) { --i: 1; } .intro path:nth-child(3) { --i: 2; } .intro path:nth-child(4) { --i: 3; } .intro path:nth-child(5) { --i: 4; } .intro path:nth-child(6) { --i: 5; } .intro path:nth-child(7) { --i: 6; } .intro path:nth-child(8) { --i: 7; }
 
 /* ============================================================ le portant : les pièces pendent à un fil */
-.portant { padding: 56px 0 72px; } .portant h2 { padding: 0 var(--marge); }
-.portant__cadre { position: relative; } .portant__barre { display: block; height: 4px; margin: 34px 0 0; background: var(--brun); box-shadow: 5px 4px 0 var(--ombre); }
-.portant__rail { display: flex; gap: 26px; padding: 0 12vw 26px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.suspendu { flex: 0 0 min(68vw, 320px); scroll-snap-align: center; --long: 84px; --fil: 46px; } .suspendu:nth-child(3n+2) { --fil: 84px; } .suspendu:nth-child(3n) { --fil: 62px; }
-.suspendu a { display: block; container-type: inline-size; } .suspendu__balancier { position: relative; display: block; padding-top: var(--fil); transform-origin: 50% 0; rotate: var(--balance, 0deg); }
+
 /* le fil : une bande d'un pixel et demi, du rail au point d'accroche ; deux points d'accroche font un V, comme un cintre */
-.suspendu__fil { position: absolute; inset: 0; background: var(--brun); --yy: calc(var(--fil) + var(--y) * 125cqw); clip-path: polygon(calc(50% - var(--e)) 0, calc(50% + var(--e)) 0, calc(var(--x) * 100% + var(--e)) var(--yy), calc(var(--x) * 100% - var(--e)) var(--yy)); }
-.suspendu b { display: block; margin: calc(var(--long) - var(--fil) + 26px) 0 6px; font-size: 1.625rem; color: var(--titre); } .suspendu .doux { display: block; max-width: 26ch; }
 
 /* ============================================================ Le Double */
-.dedouble__cadre { display: grid; gap: 12px; padding: 40px var(--marge); }
-.dedouble__scene { position: relative; width: min(100%, 52svh); aspect-ratio: 1; margin: 0 auto; } .dedouble__scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.dedouble__dit { display: grid; gap: 14px; max-width: 34rem; } .dedouble__note { max-width: 40ch; } .dedouble__note .bouton { margin-top: 4px; }
 
 /* ============================================================ le rai : immobile, trois pièces éclairées, l'une sous l'autre ou côte à côte */
-.rai__cadre { position: relative; padding: 56px var(--marge) 40px; display: grid; gap: 34px; } .rai__titre { font-size: clamp(2rem, 8.4vw, 4.25rem); } .rai__sol, .rai__lumiere { display: none; }
-.rai__objets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: end; } .rai__textes { display: grid; gap: 24px; }
-.rai__texte { display: grid; grid-template-columns: 1fr auto; column-gap: 18px; row-gap: 3px; align-items: center; } .rai__texte h3 { grid-column: 1; } .rai__texte .bouton { grid-area: 1 / 2 / 4 / 3; } .rai__texte .prix { font-size: .9375rem; }
 
 /* ============================================================ le lieu, la porte d'à côté, le pied */
-.lieu { padding: 72px 0 40px; display: grid; gap: 22px; } .lieu > :not(.lieu__vue) { padding: 0 var(--marge); max-width: 62ch; } .lieu__vue { overflow-x: auto; scrollbar-width: none; } .lieu__vue img { height: 58svh; width: auto; max-width: none; }
-
 
 /* ============================================================ la fiche */
 .fiche { padding: calc(var(--entete) + 10px) var(--marge) 80px; max-width: 1240px; margin: auto; } .fiche__chemin { min-height: 44px; display: flex; gap: 8px; align-items: center; } .fiche__chemin a { text-decoration: underline; text-underline-offset: 4px; padding: 10px 0; }
@@ -122,7 +104,7 @@ html[data-intro] .intro { display: grid; } html[data-intro] .intro path { animat
 .autres { display: grid; gap: 22px; padding-top: 34px; } .autres ul { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 22px; } .autres a { display: block; } .autres .objet { width: 84%; margin: 0 auto; } .autres b { display: block; margin-top: 16px; font: 400 1.25rem/1 Filgrain, Hanken, sans-serif; text-transform: uppercase; color: var(--titre); text-align: center; }
 
 /* ============================================================ le panier : le même des deux côtés, toujours au soleil */
-.panier { --fond: var(--mur); --texte: var(--brun); --plein: var(--brun); --sur-plein: var(--craie); --ombre-ici: var(--ombre); --titre: var(--brun); --trait: rgb(43 26 16 / .22); --texte-2: var(--doux);
+.panier { --fond: var(--mur); --texte: var(--brun); --plein: var(--brun); --sur-plein: var(--craie); --ombre-ici: var(--ombre); --titre: var(--brun); --titre-2: var(--brun); --trait: rgb(43 26 16 / .22); --texte-2: var(--doux);
   width: min(440px, calc(100vw - 26px)); height: 100dvh; max-width: none; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--mur); color: var(--brun); box-shadow: -13px 0 0 var(--ombre); overflow-y: auto; overscroll-behavior: contain; }
 .panier::backdrop { background: rgb(43 26 16 / .34); } .panier__haut { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; } .panier__haut h2 { font-size: 2rem; } .panier__haut button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .panier__cote { margin: 0 20px 22px; padding-left: 18px; border-left: 9px solid var(--brun); } .panier__cote--grain { border-color: var(--ombre); } .panier__cote h3 { font-size: 1.25rem; margin-bottom: 6px; } .panier__cote li { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--trait); } .panier__cote li img { width: 72px; height: 90px; object-fit: contain; } .panier__cote b, .panier__cote span { display: block; }
@@ -133,42 +115,19 @@ canvas.passage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 
 /* ============================================================ survol : seulement avec une vraie souris */
 @media (hover: hover) and (pointer: fine) {
   .bouton:hover { --h: 1.4; } .bouton:active { --h: 0; }
-  [data-mouvement] :is(.suspendu, .autres li, .comptoir li):hover .objet { --h: 1.9; }   /* à l'arrêt seulement : en mouvement, la pièce vit (vivant.ts) */
-  .rai__texte h3 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  [data-mouvement] :is(.autres li):hover .objet { --h: 1.9; }   /* à l'arrêt seulement : en mouvement, la pièce vit (vivant.ts) */
+
 }
 /* ============================================================ ordinateur */
 @media (min-width: 900px) {
-  :root { --marge: 32px; --entete: 76px; --onglets: 0px; } .entete__signe svg { height: 46px; }
-  .mondes { display: contents !important; } .mondes a { position: absolute; top: 50%; height: 48px; translate: 0 -50%; padding: 0 6px; flex-direction: row; gap: 12px; background: none !important; color: inherit; border: 0; } .mondes a[data-vers="fil"] { right: calc(50% + 40px); flex-direction: row-reverse; } .mondes a[data-vers="grain"] { left: calc(50% + 40px); }
-  [data-portes] .mondes a { opacity: 0; visibility: hidden; }
-  .portant h2 { padding-top: 2.4svh; font-size: clamp(2.5rem, 5vw, 4.75rem); } .portant__barre { margin-top: 3svh; } .portant__rail { padding: 0 var(--marge) 26px; gap: 4.6vw; }
-  .suspendu { flex-basis: min(24vw, 41svh); --long: 11svh; --fil: 5svh; } .suspendu:nth-child(3n+2) { --fil: 11svh; } .suspendu:nth-child(3n) { --fil: 8svh; } .suspendu b { margin-top: calc(var(--long) - var(--fil) + 18px); }
-  .dedouble__cadre { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 5vw; padding: 60px max(var(--marge), calc(50vw - 640px)); } .dedouble__scene { width: min(100%, 78svh); } .dedouble__dit { gap: 22px; }
-  .rai__cadre { padding-left: max(var(--marge), calc(50vw - 620px)); padding-right: max(var(--marge), calc(50vw - 620px)); } .rai__objets { gap: 7vw; } .rai__textes { grid-template-columns: repeat(3, 1fr); gap: 7vw; } .rai__texte { display: grid; grid-template-columns: 1fr; justify-items: start; align-content: start; } .rai__texte .bouton { grid-area: auto; margin-top: 12px; }
-  .lieu { padding: 110px 0 60px; } .lieu__vue { overflow: visible; padding: 0 var(--marge); } .lieu__vue img { width: 100%; height: auto; }
+  :root { --marge: 32px; --entete: 76px; } .entete__signe svg { height: 46px; }
+
   .fiche__grille { grid-template-columns: 1.1fr 1fr; gap: 6vw; } .fiche__achat { justify-content: flex-start; gap: 32px; padding: 6px 0; }
   .autres { padding-top: 70px; } .autres ul { grid-template-columns: repeat(4, 1fr); gap: 40px 4vw; }
 }
 
 /* ============================================================ EN MOUVEMENT : les scènes. Elles tiennent à l'écran avec position: sticky, sans épingle. */
-html:not([data-mouvement]) {
-  .dedouble { height: 270svh; } .dedouble__cadre { position: sticky; top: 0; height: 100svh; overflow: hidden; align-content: center; padding-top: var(--entete); padding-bottom: var(--onglets); }
-  .rai { height: 380svh; --u: 0; --sol: 61%; } .rai__cadre { position: sticky; top: 0; height: 100svh; overflow: hidden; display: block; padding: 0; }
-  .rai__titre { position: absolute; z-index: 3; left: var(--marge); right: var(--marge); top: calc(var(--entete) + 14px); }
-  .rai__sol { display: block; position: absolute; inset: var(--sol) 0 0; background: color-mix(in srgb, var(--ombre) 80%, var(--ombre-profonde)); }
-  .rai__lumiere { display: block; position: absolute; --lh: 38svh; width: min(74vw, calc(var(--lh) * .8)); height: var(--lh); left: 50%; top: calc(var(--sol) - var(--lh) - 1.5svh); translate: -50% 0; background: var(--craie); clip-path: var(--barre); }
-  .rai__objets { position: absolute; inset: 0; display: flex; align-items: stretch; gap: 0; width: 300%; translate: calc(var(--u) * -100% / 3) 0; will-change: transform; } .pose { flex: 0 0 calc(100% / 3); position: relative; }
-  .pose .objet { position: absolute; left: 50%; bottom: 33.5%; width: min(52vw, 27svh); translate: -50% 0; } .pose .objet__nuit { display: block; } .pose .objet__ombre { opacity: var(--jour); }
-  .rai__textes { position: absolute; display: grid; grid-template-columns: 1fr; left: var(--marge); right: var(--marge); bottom: calc(var(--onglets) + 14px); } .rai__texte { grid-area: 1 / 1; opacity: 0; translate: -8px -8px; transition: opacity .28s, translate .35s var(--c-poser); } .rai__texte[data-actif] { opacity: 1; translate: 0 0; }
-}
-@media (min-width: 900px) { html:not([data-mouvement]) {
-  /* le portant défile de côté : sa hauteur est calculée ici, à partir du nombre de pièces, pour que rien ne saute quand le script arrive */
-  .portant { padding: 0; height: calc(100svh + var(--n) * min(24vw, 41svh) + (var(--n) - 1) * 4.6vw + 2 * var(--marge) - 100vw); } .portant__cadre { position: sticky; top: 0; height: 100svh; overflow: clip; } .portant h2 { padding-top: calc(var(--entete) + 2.4svh); }
-  .portant__rail { overflow: visible; width: max-content; padding-bottom: 0; scroll-snap-type: none; will-change: transform; }
-  /* le bas des objets se cale sur la hauteur des légendes, le titre tient sur une ligne : la lumière ne passe jamais derrière un mot */
-  .rai { --pied: calc(3.2svh + 172px); --sol: calc(100% - var(--pied) - 6svh); } .rai__titre { font-size: min(4.4vw, 4.25rem); white-space: nowrap; }   .rai__lumiere { --lh: 42svh; left: calc(20% + var(--u) * 30%); } .rai__objets { width: 100%; translate: 0; padding: 0 5%; } .pose .objet { width: min(20vw, 34svh); bottom: var(--pied); }
-  .rai__textes { left: 0; right: 0; bottom: 3.2svh; } .rai__texte { --l: max(27vw, 348px); width: var(--l); margin-left: calc(20% + var(--u) * 30% - var(--l) / 2); grid-template-columns: 1fr auto; justify-items: stretch; } .rai__texte .bouton { grid-area: 1 / 2 / 4 / 3; margin: 0; }
-} }
+
 /* ============================================================ à l'arrêt : aucun glissement, les états changent d'un coup */
 [data-mouvement] *, [data-mouvement] *::before, [data-mouvement] *::after { transition-duration: .01ms !important; }
 

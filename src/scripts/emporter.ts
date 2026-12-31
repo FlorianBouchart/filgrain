@@ -1,6 +1,6 @@
 /**
  * Emporter : la pièce qu'on touche reste devant l'ombre. Quelqu'un passe derrière elle, la page change, et elle va se poser sur sa fiche.
- * On ne quitte jamais des yeux ce qu'on vient de choisir. Au retour, elle reprend sa place sur le fil.
+ * On ne quitte jamais des yeux ce qu'on vient de choisir. Au retour, elle reprend sa place au mur.
  */
 import { gsap, calme, trajet } from './mouvement';
 import { eteindre } from './vivant';
@@ -16,16 +16,16 @@ function place(o: HTMLElement): Place {
   return { x: b.left + (b.width - l) / 2, y: b.top + (o.classList.contains('objet--pose') ? b.height - h : 0), l, h };
 }
 /** Une pièce suspendue se balance : on la mesure droite. */
-function droite<T>(o: HTMLElement, lire: () => T): T { const b = o.closest<HTMLElement>('.suspendu__balancier'); if (b) b.style.rotate = '0deg'; const r = lire(); if (b) b.style.rotate = ''; return r; }
+function droite<T>(o: HTMLElement, lire: () => T): T { const b = o.closest<HTMLElement>('.vitrine'); const a = b?.style.rotate ?? ''; if (b) b.style.rotate = '0rad'; const r = lire(); if (b) b.style.rotate = a; return r; }
 const enVue = ({ x, y, l, h }: Place) => l > 0 && x + l * 0.6 > 0 && x + l * 0.4 < innerWidth && y + h * 0.7 > 0 && y + h * 0.3 < innerHeight;
 const trouver = (id: string) => [...document.querySelectorAll<HTMLElement>(`main [data-piece="${id}"]`)].find(o => enVue(place(o)));
 
 /** À appeler au départ. Rend null si la pièce n'est pas à l'écran : la transition se fait alors sans elle. */
 export function emporter(id: string | undefined): Voyage | null {
   const o = id && !calme() ? trouver(id) : undefined; if (!o) return null;
-  preparerPiece(o); const img = o.querySelector('img')!, balancier = o.closest<HTMLElement>('.suspendu__balancier'), angle = balancier ? parseFloat(getComputedStyle(balancier).getPropertyValue('--balance')) || 0 : 0;
+  preparerPiece(o); const img = o.querySelector('img')!, balancier = o.closest<HTMLElement>('.vitrine'), angle = balancier ? (parseFloat(balancier.style.rotate) || 0) * 57.3 : 0;
   const [p, b] = droite(o, () => [place(o), balancier?.getBoundingClientRect()] as const), ox = b ? b.left + b.width / 2 - p.x : p.l / 2, oy = b ? b.top - p.y : p.h / 2;   // elle tourne autour du point où son fil est accroché
-  const haut = Math.max(0, document.querySelector('.entete')!.getBoundingClientRect().bottom - p.y), tabs = document.querySelector('.mondes a')?.getBoundingClientRect(), bas = tabs && tabs.top > innerHeight / 2 ? Math.max(0, p.y + p.h - tabs.top) : 0;
+  const haut = Math.max(0, document.querySelector('.entete')!.getBoundingClientRect().bottom - p.y), barre = o.closest('.scene__cote')?.querySelector('.scene__barre')?.getBoundingClientRect(), bas = barre ? Math.max(0, p.y + p.h - barre.top) : 0;
   const v = img.cloneNode() as HTMLImageElement; v.className = 'emporte'; v.alt = ''; v.loading = 'eager'; v.setAttribute('aria-hidden', 'true');
   v.style.cssText = `left:${p.x}px;top:${p.y}px;width:${p.l}px;height:${p.h}px;transform-origin:${ox}px ${oy}px`; document.documentElement.append(v); eteindre(); img.style.visibility = 'hidden';   // hors de <body>, qu'Astro remplace en changeant de page
   gsap.fromTo(v, { rotation: angle }, { rotation: 0, duration: 0.6, ease: 'power2.out' });                                                     // elle arrête de se balancer

@@ -1,11 +1,13 @@
 ---
 import { chemin } from '../scripts/adresse';
-/** Le menu : toutes les pièces, en grand, à un clic de n'importe où. Sur ordinateur, la pièce qu'on vise se pose à droite. */
+/** Le menu : les pièces de la boutique où l'on est, en grand ; l'autre boutique tient en une ligne. Sur ordinateur, la pièce qu'on vise se pose à droite. */
 import { getCollection } from 'astro:content';
 import Objet from './Objet.astro';
+interface Props { monde?: 'fil' | 'grain' }
+const { monde } = Astro.props;
 const tout = (await getCollection('catalogue')).sort((a, b) => a.data.ordre - b.data.ordre), ici = chemin(Astro.url);
-const cotes = (['fil', 'grain'] as const).map(m => ({ m, nom: m === 'fil' ? 'Accessoires' : 'Café', tous: m === 'fil' ? 'Tous les accessoires' : 'Tout le café', l: tout.filter(p => p.data.monde === m) }));
-const reste = [['/la-maison', 'La maison'], ['/questions', 'Questions'], ['/livraison-et-retours', 'Livraison et retours'], ['/liste-d-attente', 'Être prévenu']];
+const cotes = (['fil', 'grain'] as const).filter(m => !monde || m === monde).map(m => ({ m, nom: m === 'fil' ? 'Accessoires' : 'Café', tous: m === 'fil' ? 'Tous les accessoires' : 'Tout le café', l: tout.filter(p => p.data.monde === m) }));
+const reste = [...(monde ? [monde === 'fil' ? ['/grain', 'Aller au café'] : ['/fil', 'Aller aux accessoires']] : []), ['/la-maison', 'La maison'], ['/questions', 'Questions'], ['/livraison-et-retours', 'Livraison et retours'], ['/liste-d-attente', 'Être prévenu']];
 ---
 <dialog class="menu" id="menu" aria-label="Menu" data-lenis-prevent>
   <div class="menu__haut"><button type="button" data-fermer-menu>Fermer</button></div>
@@ -19,5 +21,5 @@ const reste = [['/la-maison', 'La maison'], ['/questions', 'Questions'], ['/livr
     ))}
     <ul class="menu__reste">{reste.map(([h, t]) => <li><a href={h} aria-current={ici === h ? 'page' : undefined}>{t}</a></li>)}</ul>
   </div>
-  <div class="menu__vue" aria-hidden="true">{tout.map(({ id, data: p }) => <div data-vue={id} data-cote={p.monde}><Objet id={id} image={p.image} naturel /></div>)}</div>
+  <div class="menu__vue" aria-hidden="true">{tout.filter(p => !monde || p.data.monde === monde).map(({ id, data: p }) => <div data-vue={id} data-cote={p.monde}><Objet id={id} image={p.image} naturel /></div>)}</div>
 </dialog>

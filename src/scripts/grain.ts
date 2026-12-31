@@ -1,28 +1,9 @@
-/** GRAIN, le café. Un rai de lumière va d'un objet à l'autre ; plus bas, six tasses qu'on ressert en passant dessus. */
+/** GRAIN, le café : six tasses qu'on ressert en passant dessus. */
 import { gsap, calme } from './mouvement';
 import { Tasse } from './lait';
 
 export function monterGrain(page: HTMLElement): () => void {
-  if (calme()) return () => {}; const q = <T extends HTMLElement>(s: string) => page.querySelector<T>(s)!, abort = new AbortController();
-  const ctx = gsap.context(() => { rai(q('.rai')); }, page); verser(q('.carte-cafe'), abort.signal);
-  return () => { abort.abort(); ctx.revert(); page.querySelectorAll<HTMLElement>('.rai__texte').forEach(t => { t.inert = false; }); };
-}
-
-/* --u est la place du rai : 0 devant le premier objet, 1 devant le deuxième… --jour est la lumière reçue par chaque objet, de 0 à 1.
-   Sur ordinateur, le rai se déplace ; sur téléphone, il reste au milieu et ce sont les objets qui passent. C'est la feuille de style qui choisit. */
-function rai(el: HTMLElement) {
-  const objets = [...el.querySelectorAll<HTMLElement>('.pose')], textes = [...el.querySelectorAll<HTMLElement>('.rai__texte')], s = { u: 0 };
-  let actif = -1;
-  const eclairer = () => {
-    el.style.setProperty('--u', s.u.toFixed(4));
-    objets.forEach((o, i) => o.style.setProperty('--jour', Math.max(0, 1 - Math.abs(s.u - i) / 0.55).toFixed(3)));
-    const i = Math.round(s.u); if (i === actif) return; actif = i;
-    textes.forEach((t, j) => { t.toggleAttribute('data-actif', j === i); t.inert = j !== i; });     // les textes cachés ne se lisent pas au clavier
-  };
-  // il s'arrête devant chaque objet, puis il repart : l'arrêt est dans la timeline, on ne force jamais la position du défilement
-  const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.35 }, onUpdate: eclairer });
-  for (let i = 1; i < objets.length; i++) tl.to({}, { duration: 0.55 }).to(s, { u: i, duration: 0.6, ease: 'power2.inOut' });
-  tl.to({}, { duration: 0.55 }); eclairer();
+  if (calme()) return () => {}; const abort = new AbortController(); verser(page.querySelector<HTMLElement>('.carte-cafe')!, abort.signal); return () => abort.abort();
 }
 
 /** Les six tasses, avec le même lait que la grande. Elles se servent l'une après l'autre ; au survol, on ressert et on peut dessiner dedans. */

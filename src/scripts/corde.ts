@@ -27,16 +27,3 @@ export class Corde {
   trainer(delta: number, prise = 0.5) { const { d, n } = this; for (let i = 1; i < n; i++) d[i] -= delta * prise * Math.sin((Math.PI * i) / n); }
   choc(a: number, force: number, large = 0.1) { const { v, n } = this; for (let i = 1; i < n; i++) v[i] += force * Math.exp(-(((i / n - a) / large) ** 2)); }
 }
-
-/** Un passage de souris qui croise le fil l'accroche ; trop loin, il échappe et vibre. Position et fil dans le même repère. */
-export function pinceur(c: Corde, portee: () => number) {
-  let avant: number | null = null;
-  return { bouger(ecart: number, a: number) { if (c.tenu >= 0) { if (Math.abs(ecart) > portee()) c.lacher(); else c.pincer(a, ecart); } else if (avant !== null && avant * ecart < 0 && Math.abs(avant - ecart) < 260 && a > 0.02 && a < 0.98) c.pincer(a, ecart); avant = ecart; }, sortir() { c.lacher(); avant = null; } };
-}
-/** Le chemin du fil, en courbe : base + écart, le long d'un axe de longueur L. */
-export function tracer(c: Corde, base: number, L: number, vertical: boolean, debut = 'M'): string {
-  const pt = (i: number) => { const a = (i / c.n) * L, b = base + c.d[i]; return vertical ? [b, a] : [a, b]; }, f = (x: number) => x.toFixed(1); let s = '';
-  let [x0, y0] = pt(0); s = `${debut}${f(x0)} ${f(y0)}`;
-  for (let i = 1; i <= c.n; i++) { const [x, y] = pt(i); s += `Q${f(x0)} ${f(y0)} ${f((x0 + x) / 2)} ${f((y0 + y) / 2)}`; x0 = x; y0 = y; }
-  return s + `L${f(x0)} ${f(y0)}`;
-}

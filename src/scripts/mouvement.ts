@@ -51,7 +51,7 @@ export const defilement = {
  * Le trajet : pendant une transition, la page suivante est déjà là, mais cachée.
  * Ses animations d'entrée attendent qu'on la voie, sinon elles se joueraient derrière le rideau.
  */
-export type Genre = 'seuil' | 'passage';
+export type Genre = 'scene' | 'passage';
 export const trajet = {
   genre: null as Genre | null, enRoute: false, /** la pièce touchée fait le voyage : elle n'a pas à se poser une deuxième fois */ portee: false,
   partir(g: Genre) { trajet.genre = g; trajet.enRoute = true; trajet.portee = false; },

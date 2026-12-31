@@ -1,0 +1,45 @@
+---
+/** La boutique. La même scène sert à l'accueil, à /fil et à /grain, et reste en place d'une page à l'autre : seule bouge la cloison (data-ou).
+    À gauche les accessoires, à droite le café. Chaque côté a son décor, ses pièces, ses gens et sa barre du bas : jamais ceux de l'autre.
+    Sans JavaScript, la feuille de style cadre la scène toute seule ; scene.ts ajoute la lumière, les gens et le mouvement. */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Objet from './Objet.astro';
+import decorFil from '../assets/scene-fil.jpg';
+import decorGrain from '../assets/scene-grain.jpg';
+import { DECOR, PLACES, type Ou } from '../scripts/plan';
+import { prix } from '../scripts/pieces';
+interface Props { ou: Ou }
+const { ou } = Astro.props, tout = (await getCollection('catalogue')).sort((a, b) => a.data.ordre - b.data.ordre);
+const cotes = [
+  { m: 'fil', nom: 'Accessoires', dit: 'Sacs, soie, laine, gants', voir: 'Voir les accessoires', aria: 'Fil, les accessoires', decor: decorFil },
+  { m: 'grain', nom: 'Café', dit: 'En grains, à la tasse', voir: 'Voir le café', aria: 'Grain, le café', decor: decorGrain }
+] as const;
+/** de gauche à droite sur le mur : c'est aussi l'ordre au clavier */
+const surLeMur = (m: string) => tout.filter(p => p.data.monde === m).sort((a, b) => PLACES[a.id].x - PLACES[b.id].x);
+---
+<div class="scene" data-ou={ou} transition:persist="scene">
+  {cotes.map(({ m, nom, dit, voir, aria, decor }) => { const d = DECOR[m], P = surLeMur(m), un = P.find(p => p.id === (m === 'fil' ? 'double' : 'boite'))!; return (
+    <section class={`scene__cote scene__cote--${m}`} data-monde={m} data-cote={m} aria-label={aria}>
+      <div class="scene__monde scene__decor" aria-hidden="true"><Image class="scene__fond" src={decor} alt="" widths={[1000, 1500, 2200, 2700, d.l]} sizes={ou === 'mur' ? `(min-width: 900px) ${Math.round(d.l / 16.6)}svh, ${Math.round(d.l / 32)}svh` : `(min-width: 900px) ${Math.round(d.l / 16.6)}svh, ${Math.round(d.l / 21)}svh`} format="webp" quality={72} loading={ou === 'mur' || ou === m ? 'eager' : 'lazy'} fetchpriority={ou === 'mur' || ou === m ? 'high' : undefined} style={`--x:${d.x};--y:${DECOR.haut};--l:${d.l}`} /></div>
+      <canvas class="scene__ombres" aria-hidden="true"></canvas>
+      <ul class="scene__monde scene__pieces" inert={ou !== m}>
+        {m === 'grain' && <li class="scene__lampe" aria-hidden="true" style="--x:1668;--y:-360;--l:188"><i></i><img src="/img/scene/lampe.webp" alt="" width="188" height="660" /></li>}
+        {P.map(({ id, data: p }) => { const q = PLACES[id]; return (
+          <li class:list={['vitrine', m === 'grain' && 'vitrine--pose']} data-vitrine={id} style={`--x:${q.x};--y:${q.y};--l:${q.l};--r:${(p.image.largeur / p.image.hauteur).toFixed(4)}`}>
+            <a href={`/${m}/${id}`} aria-label={`${p.nom}, ${p.quoi}, ${prix(p).toLowerCase()}`}><Objet id={id} image={p.image} nu naturel tout_de_suite={ou === m} /></a><b class="vitrine__nom" aria-hidden="true">{p.nom}</b>
+          </li>); })}
+      </ul>
+      <a class="scene__porte" href={`/${m}`} aria-label={voir} tabindex={ou === 'mur' ? undefined : -1}></a>
+      <div class="scene__barre">
+        <div class="porte" aria-hidden="true"><b>{nom}</b><span>{dit}</span><i class="bouton">Entrer</i></div>
+        <div class="caisse" data-piece-choisie={un.id}>
+          <a class="caisse__nom" href={`/${m}/${un.id}`}><b>{un.data.nom}</b><span>{un.data.quoi}</span></a>
+          <p class="caisse__prix">{prix(un.data)}</p>
+          <button class="bouton" type="button" data-ajouter={un.id}>Ajouter au panier</button>
+          <a class="caisse__tout" href="#pieces" data-cible="#pieces">Tout voir</a>
+        </div>
+      </div>
+    </section>); })}
+  <i class="scene__cloison" aria-hidden="true"></i>
+</div>

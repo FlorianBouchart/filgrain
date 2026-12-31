@@ -7,7 +7,7 @@ export function brancherMenu() {
   const boite = () => D.querySelector<HTMLDialogElement>('dialog.menu')!;
   const viser = (id: string | null) => boite().querySelectorAll<HTMLElement>('[data-vue]').forEach(v => v.toggleAttribute('data-la', v.dataset.vue === id));
   const ouvrir = () => {
-    const d = boite(); d.showModal(); defilement.bloquer(); viser(d.querySelector<HTMLElement>('[data-vise][aria-current]')?.dataset.vise ?? 'double');
+    const d = boite(); d.showModal(); defilement.bloquer(); viser(d.querySelector<HTMLElement>('[data-vise][aria-current]')?.dataset.vise ?? d.querySelector<HTMLElement>('[data-vise]')!.dataset.vise!);
     if (calme()) return; const f = innerWidth < 900 ? -104 : -102;
     gsap.fromTo(d, { xPercent: f }, { xPercent: 0, duration: 0.55, ease: 'power3.out' }); gsap.fromTo(d.querySelectorAll('.menu__cote li, .menu__cote h2, .menu__tous, .menu__reste li'), { x: -26, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, delay: 0.12, stagger: 0.018, ease: 'power3.out', clearProps: 'all' });
   };
